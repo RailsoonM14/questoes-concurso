@@ -422,7 +422,7 @@ $('#lforg').onclick=async e=>{
   e.preventDefault();const em=$('#em').value.trim(),er=$('#lerr');er.style.color='var(--er)';
   if(!em){er.textContent='Digite seu e-mail acima e clique de novo em "Esqueci minha senha".';return}
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
-  if(error){er.textContent='Não foi possível enviar: '+error.message;return}
+  if(error){er.textContent='A recuperação automática ainda não está disponível. Peça ao administrador para redefinir sua senha.';return}
   er.style.color='var(--ok,green)';er.textContent='Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também o spam.';
 };
 $('#lmod').onclick=e=>{
