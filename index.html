@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>R14 Concursos</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231b4631%22/%3E%3Cstop offset=%221%22 stop-color=%22%232e6b48%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url%28%23g%29%22/%3E%0A%3Cpath d=%22M92 292Q172 264 250 298V424Q172 392 92 416Z%22 fill=%22%23fff%22/%3E%0A%3Cpath d=%22M420 292Q340 264 262 298V424Q340 392 420 416Z%22 fill=%22%23dff3e6%22/%3E%0A%3Cpath d=%22M164 184L226 244L352 112%22 fill=%22none%22 stroke=%22%23f59e0b%22 stroke-width=%2240%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef3ee;--card:#fff;--tx:#17251d;--mut:#62756a;--ac:#2e6b48;--onac:#fff;--acl:#e3efe7;--ok:#1f8a4c;--okbg:#dff3e6;--er:#c0392b;--erbg:#fbe4e1;--bd:#d6e0d8;--sh:0 1px 2px rgba(20,40,28,.06),0 8px 22px rgba(20,40,28,.07);--ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--ser:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
 [data-theme=dark]{color-scheme:dark;--bg:#0f1713;--card:#17221c;--tx:#e5eee8;--mut:#8da296;--ac:#5fbf86;--onac:#0f1713;--acl:#1f3328;--ok:#52c57f;--okbg:#173a26;--er:#ef7b6d;--erbg:#3d1f1b;--bd:#2b3d33;--sh:none}
@@ -291,6 +292,13 @@ header h1{background:linear-gradient(90deg,#1b6b45,#3fb97a);-webkit-background-c
 @media(min-width:900px){#tabs .ic{font-size:1.35rem}}
 @media(max-width:640px){#tabs{background:linear-gradient(90deg,#17402c,#2e6b48 50%,#3f8a5f)}[data-theme=dark] #tabs{background:linear-gradient(90deg,#0f2a1d,#1f4d36 50%,#2a6648)}}
 header .ghost{white-space:nowrap}
+header h1.brand{display:flex;align-items:center;gap:12px;background:none;-webkit-text-fill-color:initial;color:var(--tx);font-size:1rem}
+header h1.brand .bl{width:44px;height:44px;flex:none;display:block}
+header h1.brand .bw{font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:1.45rem;line-height:.95;letter-spacing:-.5px;color:#1b4631}
+header h1.brand .bw small{display:block;font-weight:500;font-size:.88rem;letter-spacing:0;color:#d98a0a}
+[data-theme=dark] header h1.brand{background-image:none;background:none}[data-theme=dark] header h1.brand .bw{color:#e5eee8}[data-theme=dark] header h1.brand .bw small{color:#f59e0b}
+@media(max-width:640px){header h1.brand{gap:8px}header h1.brand .bl{width:34px;height:34px}header h1.brand .bw{font-size:1.15rem}header h1.brand .bw small{font-size:.72rem}}
+
 @media(max-width:640px){header{gap:6px;padding-left:12px;padding-right:12px}header h1{font-size:1rem;line-height:1.15}#conc{max-width:122px;font-size:.78rem;padding:6px 6px!important}header .ghost{padding:6px 10px;font-size:.8rem}}
 [data-theme=dark] header h1,[data-theme=dark] .stat b{background-image:linear-gradient(90deg,#6ad39a,#a6f0c6)}
 .stat .si{font-style:normal;font-size:1.5rem;line-height:1;margin-bottom:6px}.stat .si .em{width:1.25em;height:1.25em;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}
@@ -355,7 +363,11 @@ header .ghost{white-space:nowrap}
 
 <div id="app" hidden>
 <header>
-  <h1>R14 Concursos</h1>
+  <h1 class="brand" aria-label="R14 Concursos"><svg class="bl" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b4631"/><stop offset="1" stop-color="#2e6b48"/></linearGradient></defs>
+<rect width="512" height="512" rx="116" fill="url(#gh)"/>
+<path d="M92 292Q172 264 250 298V424Q172 392 92 416Z" fill="#fff"/>
+<path d="M420 292Q340 264 262 298V424Q340 392 420 416Z" fill="#dff3e6"/>
+<path d="M164 184L226 244L352 112" fill="none" stroke="#f59e0b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bw">R14<small>Concursos</small></span></h1>
   <select id="conc" aria-label="Concurso" title="Trocar de concurso" style="width:auto;min-width:0;max-width:190px;padding:7px 10px;border-radius:10px;font-weight:600"></select>
   <button id="tema" class="ghost" type="button">☾ Escuro</button>
   <button id="sair" class="ghost" type="button">Sair</button>
