@@ -513,7 +513,7 @@ h4.ad2-h small{font-weight:400}
 .sm-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;color:var(--mut)}.sm-meta b{color:var(--tx)}
 .sm-ch{display:flex;gap:6px;flex-wrap:wrap}.sm-ch span{font-size:.74rem;background:var(--acl);color:var(--ac);border-radius:999px;padding:2px 10px}.sm-ch b{margin-left:3px}
 .sm-best small{display:block;margin-top:5px;color:var(--mut)}
-.sm-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.sm-act .btn{flex:1;min-width:150px}
+.sm-pdfr{margin-top:0}.sm-pdfr .btn{padding:9px 12px;font-size:.88rem}.sm-pdf{margin-bottom:14px}.sm-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.sm-act .btn{flex:1;min-width:150px}
 .sm-vz{text-align:center;padding:30px 20px}
 .sm-tips ul{margin:10px 0 0;padding-left:20px;line-height:1.7}
 .sm-run{max-width:1100px;margin:0 auto}
@@ -1032,13 +1032,14 @@ async function simHome(){
     <div class="sm-meta"><span>📝 <b>${s.qtd}</b> questões</span><span>⏱️ <b>${s.duracao_min}</b> min</span>${s.participantes>=3?`<span>👥 média da turma <b>${Math.round(s.media_turma)}%</b></span>`:''}</div>
     <div class="sm-ch">${discs.map(([d,n])=>`<span>${esc(d)} <b>${n}</b></span>`).join('')}</div>
     ${s.melhor!==null&&s.melhor!==undefined?`<div class="sm-best"><div class="bar"><i style="width:${s.melhor}%;background:${sTom(+s.melhor)}"></i></div><small>Sua melhor nota: <b style="color:${sTom(+s.melhor)}">${Math.round(s.melhor)}%</b></small></div>`:''}
-    <div class="sm-act"><button class="btn p" data-go="${s.id}" type="button">${s.andamento?'▶ Continuar prova':s.feitas?'🔁 Refazer simulado':'▶ Começar simulado'}</button>${s.ultima_id?`<button class="btn" data-rs="${s.ultima_id}" type="button">📊 Ver último resultado</button>`:''}</div></div>`}).join('');
+    <div class="sm-act"><button class="btn p" data-go="${s.id}" type="button">${s.andamento?'▶ Continuar prova':s.feitas?'🔁 Refazer simulado':'▶ Começar simulado'}</button>${s.ultima_id?`<button class="btn" data-rs="${s.ultima_id}" type="button">📊 Ver último resultado</button>`:''}</div>${(s.pdf_prova||s.pdf_gabarito)?`<div class="sm-act sm-pdfr">${pdfBtns(s,'')}</div>`:''}</div>`}).join('');
   b.innerHTML=`<div class="smw"><div class="sm-hero card"><div><h2 class="hi" style="margin:0">🎯 Simulados</h2><p class="mut" style="margin:6px 0 0">Provas montadas pelo professor, com tempo definido e questões diferentes das do banco. Responda como se fosse o dia da prova.</p></div>
   <div class="sm-st"><div><b>${SIMS.length}</b><small>disponíveis</small></div><div><b>${feitos.length}</b><small>já feitos</small></div><div><b style="color:${sTom(media)}">${media===null?'—':media+'%'}</b><small>média das melhores</small></div></div></div>
   ${SIMS.length?`<div class="sm-g">${cards}</div>`:'<div class="card sm-vz"><div style="font-size:2.4rem">🎯</div><h3 style="margin:6px 0">Nenhum simulado disponível por enquanto</h3><p class="mut">Assim que o professor publicar um simulado para este concurso, ele aparece aqui.</p></div>'}
   <details class="card sm-tips"><summary><b>Dicas para ir bem no simulado</b></summary><ul><li>Reserve o tempo todo, em um lugar tranquilo e sem celular por perto.</li><li>Não fique preso: marque a questão para revisar e siga em frente.</li><li>Se a página fechar sem querer, volte aqui e toque em "Continuar prova". O tempo continua correndo.</li><li>Depois, leia os comentários das questões erradas. É aí que está o ganho.</li></ul></details></div>`;
   b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>simIniciar(+x.dataset.go));
-  b.querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>simVer(+x.dataset.rs))}
+  b.querySelectorAll('[data-rs]').forEach(x=>x.onclick=()=>simVer(+x.dataset.rs));
+  b.querySelectorAll('.sm-pdfr').forEach((el,i)=>{const s=SIMS.filter(z=>z.pdf_prova||z.pdf_gabarito)[i];pdfBind(el,s&&s.titulo)})}
 async function simIniciar(id){
   const b=$('#sbox');b.innerHTML='<p class="mut">Preparando a prova…</p>';
   const {data,error}=await sb.rpc('sim_iniciar',{p_modelo:id});
@@ -1088,6 +1089,14 @@ async function simFim(auto){
   if(error||!data){S.done=false;b.innerHTML='<div class="card">Não foi possível enviar agora: '+esc(error?error.message:'sem dados')+'. Suas respostas estão salvas neste aparelho.<br><button class="btn p" id="sm-rt" style="margin-top:10px" type="button">Tentar de novo</button></div>';$('#sm-rt').onclick=()=>simFim(false);return}
   try{localStorage.removeItem(sK(S.id))}catch(e){}SR=null;simResultado(data)}
 async function simVer(id){const b=$('#sbox');b.innerHTML='<p class="mut">Carregando resultado…</p>';const {data,error}=await sb.rpc('sim_resultado',{p_tentativa:id});if(error||!data){b.innerHTML='<div class="card">Erro: '+esc(error?error.message:'sem dados')+'</div>';return}simResultado(data)}
+const PDFB='simulados-pdf';
+async function simPdf(path,nome){
+  const {data,error}=await sb.storage.from(PDFB).createSignedUrl(path,120,{download:nome});
+  if(error||!data){alert('Não foi possível baixar o PDF agora: '+(error?error.message:'sem link')+'.');return}
+  const a=document.createElement('a');a.href=data.signedUrl;a.download=nome;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+const pdfNome=(t,k)=>(t||'Simulado').replace(/[\\/:*?"<>|]+/g,'').trim()+(k==='prova'?' - Caderno de prova.pdf':' - Gabarito comentado.pdf');
+const pdfBtns=(s,cls)=>[['prova','📄 Baixar prova (PDF)',s.pdf_prova],['gabarito','📘 Baixar gabarito comentado (PDF)',s.pdf_gabarito]].filter(x=>x[2]).map(x=>`<button class="btn${cls||''}" data-pdf="${esc(x[2])}" data-pk="${x[0]}" type="button">${x[1]}</button>`).join('');
+function pdfBind(el,t){el.querySelectorAll('[data-pdf]').forEach(x=>x.onclick=()=>simPdf(x.dataset.pdf,pdfNome(t,x.dataset.pk)))}
 let SRF='todas';
 function simResultado(r){
   SRF='todas';const b=$('#sbox'),Q=r.questoes||[],pct=Math.round(+r.nota||0),tom=sTom(pct);
@@ -1103,7 +1112,9 @@ function simResultado(r){
    <div class="sm-ri"><h3 style="margin:0">${esc(r.titulo)}</h3><p style="margin:6px 0 10px;font-weight:600">${msg}</p><div class="cr-pills"><span class="cr-p ok">✅ <b>${ac}</b> certas</span><span class="cr-p late">❌ <b>${er}</b> erradas</span><span class="cr-p">⚪ <b>${br}</b> em branco</span><span class="cr-p">⏱️ <b>${sMM(r.segundos||0)}</b> de ${r.duracao_min} min</span>${cmp}${per}</div></div></div>
    <div class="card"><h3 style="margin:0 0 10px">Desempenho por disciplina</h3>${D.map(x=>`<div class="cr-dsr"><div><b>${esc(x.n)}</b><small class="mut">${x.a} de ${x.t}</small></div><div class="bar"><i style="width:${x.p}%;background:${sTom(x.p)}"></i></div><em style="color:${sTom(x.p)}">${x.p}%</em></div>`).join('')}${fraca?`<p class="mut" style="margin:12px 0 0">🎯 Foque em <b style="color:var(--tx)">${esc(fraca.n)}</b>: foi onde você mais perdeu pontos.</p>`:''}</div>
    <div class="card"><div class="sm-fh"><h3 style="margin:0">Correção comentada</h3><div class="sm-fc">${[['todas','Todas',Q.length],['errada','Erradas',er],['branco','Em branco',br],['certa','Certas',ac]].map(([k,t,n])=>`<button class="chip${k==='todas'?' on':''}" data-f="${k}" type="button">${t}<small>${n}</small></button>`).join('')}</div></div><div id="sm-rv"></div></div>
+   ${(r.pdf_prova||r.pdf_gabarito)?`<div class="card sm-pdf"><h3 style="margin:0 0 6px">📥 Material em PDF</h3><p class="mut" style="margin:0 0 12px">Baixe a prova e o gabarito comentado para estudar offline ou imprimir.</p><div class="sm-act" style="margin:0">${pdfBtns(r)}</div></div>`:''}
    <div class="sm-ma"><button class="btn p" id="sm-back" type="button">‹ Voltar aos simulados</button></div></div>`;
+  pdfBind(b,r.titulo);
   const rv=()=>{const L=Q.filter(q=>SRF==='todas'||st(q)===SRF);$('#sm-rv').innerHTML=L.map(q=>{const s=st(q);return `<div class="sm-rq ${s}"><div class="sm-rqh"><b>Questão ${q.ordem}</b>${q.disciplina?`<span class="sm-dc">${esc(q.disciplina)}</span>`:''}<span class="sm-sb ${s}">${s==='certa'?'✓ Acertou':s==='errada'?'✗ Errou':'Em branco'}</span></div>
     <div class="sm-en">${esc(q.enunciado).replace(/\n/g,'<br>')}</div><div class="sm-al ro">${Object.entries(q.alternativas||{}).map(([l,t])=>`<div class="sm-a${l===q.gabarito?' gab':''}${q.resposta===l&&l!==q.gabarito?' err':''}"><i>${esc(l)}</i><span>${esc(t)}</span>${l===q.gabarito?'<em>gabarito</em>':q.resposta===l?'<em>sua resposta</em>':''}</div>`).join('')}</div>
     ${q.comentario?`<div class="fb"><b>Comentário:</b> ${esc(q.comentario)}</div>`:''}</div>`}).join('')||'<p class="mut">Nenhuma questão neste filtro.</p>'};
@@ -1733,6 +1744,8 @@ function simTelaAdmin(){
   <label class="sa-l">Descrição (opcional)<input id="sa-ds" placeholder="Ex.: 50 questões no estilo FCC, peso igual ao da prova"></label>
   <label class="sa-l">Arquivo CSV das questões<input id="sa-f" type="file" accept=".csv,text/csv"></label>
   <p class="mut" style="margin:8px 0">Colunas: <code>disciplina, assunto, enunciado, alternativas, gabarito, comentario</code>. É o mesmo formato dos CSVs de questões que eu gero (as colunas extras são ignoradas). <a href="#" id="sa-mod">Baixar modelo</a></p>
+  <div class="sa-g" style="margin-top:6px"><label>PDF da prova (opcional)<input id="sa-pp" type="file" accept="application/pdf,.pdf"></label><label>PDF do gabarito comentado (opcional)<input id="sa-pg" type="file" accept="application/pdf,.pdf"></label></div>
+  <p class="mut" style="margin:4px 0 8px">Os PDFs ficam disponíveis para download só depois que o aluno finalizar o simulado.</p>
   <div id="sa-pv"></div><div class="sa-ac"><button class="btn p" id="sa-pub" type="button" disabled>Publicar simulado</button><span id="sa-msg" class="mut"></span></div></div>
   <div class="card"><h3 class="ad2-h">Simulados publicados</h3><div id="sa-ls"><p class="mut">Carregando…</p></div></div></div>`;
   adTabsBind();SAD={rows:[],erros:[]};
@@ -1744,6 +1757,11 @@ function simTelaAdmin(){
       `<div class="sa-okb">✅ <b>${v.ok.length}</b> questões prontas: ${Object.entries(dm).map(([d,n])=>`${esc(d)} (${n})`).join(', ')}</div>`;
     $('#sa-pub').disabled=!!v.erros.length||!v.ok.length};
   $('#sa-pub').onclick=simPublica;simAdLista()}
+async function simUpPdf(id,tipo,file){
+  if(!file)return null;if(file.size>25*1048576)throw new Error('o PDF passa de 25 MB');
+  const path=id+'/'+(tipo==='prova'?'prova':'gabarito_comentado')+'.pdf';
+  const {error}=await sb.storage.from(PDFB).upload(path,file,{upsert:true,contentType:'application/pdf'});if(error)throw error;
+  const {error:e2}=await sb.from('sim_modelos').update(tipo==='prova'?{pdf_prova:path}:{pdf_gabarito:path}).eq('id',id);if(e2)throw e2;return path}
 async function simPublica(){
   const t=$('#sa-t').value.trim(),d=+$('#sa-d').value,m=$('#sa-msg'),btn=$('#sa-pub');
   if(!t)return m.textContent='Informe o título.';if(!(d>0))return m.textContent='Informe o tempo da prova.';
@@ -1753,7 +1771,9 @@ async function simPublica(){
   const L=SAD.rows.map((r,i)=>({...r,modelo_id:mo.id,ordem:i+1}));
   for(let i=0;i<L.length;i+=100){const {error:e2}=await sb.from('sim_questoes').insert(L.slice(i,i+100));
     if(e2){await sb.from('sim_modelos').delete().eq('id',mo.id);btn.disabled=false;return m.textContent='Erro ao salvar as questões: '+e2.message}}
-  m.textContent='✅ Simulado publicado para '+(CONCS[$('#sa-c').value]||{}).rotulo+'.';$('#sa-t').value=$('#sa-ds').value='';$('#sa-f').value='';$('#sa-pv').innerHTML='';SAD={rows:[],erros:[]};simAdLista()}
+  let avPdf='';
+  try{await simUpPdf(mo.id,'prova',$('#sa-pp').files[0]);await simUpPdf(mo.id,'gabarito',$('#sa-pg').files[0])}catch(e3){avPdf=' Atenção: o PDF não foi enviado ('+(e3.message||e3)+'). Envie depois pela lista abaixo.'}
+  m.textContent='✅ Simulado publicado para '+(CONCS[$('#sa-c').value]||{}).rotulo+'.'+avPdf;$('#sa-t').value=$('#sa-ds').value='';$('#sa-f').value='';$('#sa-pp').value='';$('#sa-pg').value='';$('#sa-pv').innerHTML='';SAD={rows:[],erros:[]};simAdLista()}
 async function simAdLista(){
   const el=$('#sa-ls');if(!el)return;
   const [m,q,t]=await Promise.all([sb.from('sim_modelos').select('*').order('criado_em',{ascending:false}),sb.from('sim_questoes').select('modelo_id').limit(20000),sb.from('sim_tentativas').select('modelo_id,nota,user_id').not('finalizada_em','is',null).limit(20000)]);
@@ -1761,9 +1781,13 @@ async function simAdLista(){
   const L=m.data||[];if(!L.length)return el.innerHTML='<p class="mut">Nenhum simulado publicado ainda.</p>';
   el.innerHTML=L.map(s=>{const nq=(q.data||[]).filter(x=>x.modelo_id===s.id).length,T=(t.data||[]).filter(x=>x.modelo_id===s.id),us=new Set(T.map(x=>x.user_id)).size,md=T.length?Math.round(T.reduce((a,x)=>a+ +x.nota,0)/T.length):null;
     return `<div class="sa-r${s.ativo?'':' off'}"><div><b>${esc(s.titulo)}</b><small class="mut">${esc((CONCS[s.concurso]||{rotulo:s.concurso}).rotulo)} · ${nq} questões · ${s.duracao_min} min · ${T.length} tentativa${T.length===1?'':'s'} de ${us} aluno${us===1?'':'s'}${md!==null?' · média '+md+'%':''}</small></div>
-    <div class="sa-bt"><button class="chip" data-at="${s.id}" data-v="${s.ativo?0:1}" type="button">${s.ativo?'👁 Visível':'🚫 Oculto'}</button><button class="chip del" data-sd="${s.id}" type="button">🗑</button></div></div>`}).join('');
+    <div class="sa-bt"><button class="chip" data-up="${s.id}" data-k="prova" type="button" title="${s.pdf_prova?'Trocar o PDF da prova':'Enviar o PDF da prova'}">📄 Prova ${s.pdf_prova?'✓':'+'}</button><button class="chip" data-up="${s.id}" data-k="gabarito" type="button" title="${s.pdf_gabarito?'Trocar o PDF do gabarito':'Enviar o PDF do gabarito'}">📘 Gabarito ${s.pdf_gabarito?'✓':'+'}</button><button class="chip" data-at="${s.id}" data-v="${s.ativo?0:1}" type="button">${s.ativo?'👁 Visível':'🚫 Oculto'}</button><button class="chip del" data-sd="${s.id}" type="button">🗑</button></div></div>`}).join('');
   el.querySelectorAll('[data-at]').forEach(b=>b.onclick=async()=>{await sb.from('sim_modelos').update({ativo:b.dataset.v==='1'}).eq('id',+b.dataset.at);simAdLista()});
-  el.querySelectorAll('[data-sd]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este simulado e todas as tentativas dos alunos?'))return;await sb.from('sim_modelos').delete().eq('id',+b.dataset.sd);simAdLista()})}
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf';
+    i.onchange=async()=>{const f=i.files[0];if(!f)return;b.disabled=true;const o=b.textContent;b.textContent='Enviando…';
+      try{await simUpPdf(+b.dataset.up,b.dataset.k,f)}catch(e){alert('Não foi possível enviar o PDF: '+(e.message||e)+'. Rode o SQL simulados_oficiais.sql no Supabase, se ainda não rodou.')}
+      simAdLista()};i.click()});
+  el.querySelectorAll('[data-sd]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este simulado e todas as tentativas dos alunos?'))return;const alvo=L.find(z=>z.id===+b.dataset.sd)||{};const ar=[alvo.pdf_prova,alvo.pdf_gabarito].filter(Boolean);if(ar.length){try{await sb.storage.from(PDFB).remove(ar)}catch(e){}}await sb.from('sim_modelos').delete().eq('id',+b.dataset.sd);simAdLista()})}
 function adTabs(){return `<div class="ad2-tabs"><button class="chip${ADT==='alunos'?' on':''}" data-t="alunos" type="button">👥 Alunos</button><button class="chip${ADT==='sims'?' on':''}" data-t="sims" type="button">🎯 Simulados</button></div>`}
 function adTabsBind(){document.querySelectorAll('.ad2-tabs [data-t]').forEach(b=>b.onclick=()=>{ADT=b.dataset.t;ADT==='sims'?simTelaAdmin():adRender()})}
 
