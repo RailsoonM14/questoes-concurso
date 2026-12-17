@@ -292,6 +292,16 @@ header h1{background:linear-gradient(90deg,#1b6b45,#3fb97a);-webkit-background-c
 @media(min-width:900px){#tabs .ic{font-size:1.35rem}}
 @media(max-width:640px){#tabs{background:linear-gradient(90deg,#17402c,#2e6b48 50%,#3f8a5f)}[data-theme=dark] #tabs{background:linear-gradient(90deg,#0f2a1d,#1f4d36 50%,#2a6648)}}
 header .ghost{white-space:nowrap}
+.bn{position:relative;overflow:hidden;display:flex;align-items:center;min-height:170px;margin:0 0 22px;padding:26px 32px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#0f2e20,#1b4631 55%,#2e6b48);box-shadow:var(--sh)}
+.bn:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:#f59e0b;opacity:.15;right:-80px;top:-150px}
+.bn-t{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:640px}
+.bn-tag{background:#f59e0b;color:#1b4631;font-weight:800;font-size:.72rem;padding:4px 12px;border-radius:999px;letter-spacing:.03em}
+.bn-t b{font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:clamp(1.4rem,3vw,2.1rem);line-height:1.1;letter-spacing:-.5px}
+.bn-t>span:not(.bn-tag){font-size:1rem;color:#d6efe2}.bn-t strong{color:#f59e0b}
+.bn .bn-b{margin-top:8px;background:#f59e0b;border-color:#f59e0b;color:#1b4631;font-weight:800}
+.bn-s{position:absolute;right:36px;top:50%;width:190px;height:190px;transform:translateY(-50%);opacity:.95;background:#fff;border-radius:44px;padding:22px}
+@media(max-width:700px){.bn{padding:20px;min-height:0}.bn-s{display:none}}
+
 header h1.brand{display:flex;align-items:center;gap:12px;background:none;-webkit-text-fill-color:initial;color:var(--tx);font-size:1rem}
 header h1.brand .bl{width:44px;height:44px;flex:none;display:block}
 header h1.brand .bw{font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:1.45rem;line-height:.95;letter-spacing:-.5px;color:#1b4631}
@@ -852,6 +862,7 @@ async function desemp(){
 }
 /* ---------- início ---------- */
 const hoje=()=>new Date().toLocaleDateString('sv-SE');
+const SYM=`<svg class="bn-s" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M92 292Q172 264 250 298V424Q172 392 92 416Z" fill="#1b4631"/><path d="M420 292Q340 264 262 298V424Q340 392 420 416Z" fill="#3f8a5f"/><path d="M164 184L226 244L352 112" fill="none" stroke="#f59e0b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 async function inicio(){
   const h=hoje(),ini=new Date();ini.setHours(0,0,0,0);
   const [r,e,f,c,pe]=await Promise.all([
@@ -862,7 +873,9 @@ async function inicio(){
   const d=r.data||[],t=d.length,ac=d.filter(x=>x.correta).length,ts=c.data||[],ned=ED().reduce((a,m)=>a+m.t.length,0),pctEd=ned?Math.round((pe.data||[]).length/ned*100):0;
   const IC={'questões hoje':'🎯','de acertos hoje':'📈','erros no caderno':'📓','flashcards para revisar':'🗂️','estudado hoje':'⏳','do edital estudado':'📋'};
   const k=(n,l,v)=>`<button class="card stat" data-go="${v}"><i class="si">${IC[l]||''}</i><b>${n}</b><span class="mut">${l}</span></button>`;
-  $('#ibox').innerHTML=`<h2 class="hi">Bom estudo!</h2><div class="grid">${k(t,'questões hoje','q')}${k(t?Math.round(ac/t*100)+'%':'—','de acertos hoje','d')}${k(bqAll.filter(x=>resp[x.id]&&resp[x.id]!==x.gabarito).length,'erros no caderno','e')}${k((typeof f.data==='number'?f.data:0),'flashcards para revisar','f')}${k(tmCurto(),'estudado hoje','q')}${k(pctEd+'%','do edital estudado','v')}</div>
+  const dp=(CONCS[CONC]||{}).dataProva,dias=dp?Math.ceil((new Date(dp+'T00:00')-new Date(h+'T00:00'))/864e5):null;
+  const banner=`<div class="bn"><div class="bn-t"><span class="bn-tag">Todos os cargos · Banca FCC</span><b>Concurso SEDUC MA 2026</b><span>${dias!==null&&dias>0?`Faltam <strong>${dias} dias</strong> para a prova (${dataBR(dp)}). Cada dia de estudo conta.`:'Estude com questões no estilo da banca, resumos e flashcards.'}</span><button class="btn p bn-b" type="button" data-go="c">Montar meu cronograma</button></div>${SYM}</div>`;
+  $('#ibox').innerHTML=banner+`<h2 class="hi">Bom estudo!</h2><div class="grid">${k(t,'questões hoje','q')}${k(t?Math.round(ac/t*100)+'%':'—','de acertos hoje','d')}${k(bqAll.filter(x=>resp[x.id]&&resp[x.id]!==x.gabarito).length,'erros no caderno','e')}${k((typeof f.data==='number'?f.data:0),'flashcards para revisar','f')}${k(tmCurto(),'estudado hoje','q')}${k(pctEd+'%','do edital estudado','v')}</div>
   <div class="card"><h3 style="margin-top:0">Tarefas de hoje</h3>${ts.length?ts.map(x=>`<p class="tk">${x.concluida?'✅':'⬜'} <span>${esc(x.titulo)}${x.disciplina?` <span class="mut">· ${esc(x.disciplina)}</span>`:''}</span></p>`).join(''):'<p class="mut">Nenhuma tarefa para hoje. Planeje no Cronograma.</p>'}</div>`;
   document.querySelectorAll('#ibox [data-go]').forEach(b=>b.onclick=()=>ver(b.dataset.go));
 }
