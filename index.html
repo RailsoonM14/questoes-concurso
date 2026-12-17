@@ -564,7 +564,7 @@ function ver(v){
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>ver(b.dataset.v));
 
 /* ---------- filtros ---------- */
-async function tudo(t,cols,porC){let o=[];for(let f=0;;f+=1000){let q=sb.from(t).select(cols).order('id').range(f,f+999);if(porC)q=q.eq('concurso',CONC);const {data}=await q;if(!data)break;o=o.concat(data);if(data.length<1000)break}return o}
+async function tudo(t,cols,porC){let o=[];for(let f=0;;f+=1000){let q=sb.from(t).select(cols).order('id').range(f,f+999);if(porC)q=qconc(q);const {data}=await q;if(!data)break;o=o.concat(data);if(data.length<1000)break}return o}
 async function filtros(){
   const [q,r]=await Promise.all([tudo('questoes','id,disciplina,banca,assunto,gabarito',true),tudo('respostas','id,questao_id,resposta,correta')]);
   bqAll=q;r.forEach(x=>{resp[x.questao_id]=x.resposta;if(x.correta===false)errou.add(x.questao_id)});
@@ -637,7 +637,7 @@ function opcoes(q){
   return [['C','Certo'],['E','Errado']];
 }
 async function buscar(){
-  let r=sb.from('questoes').select('*').eq('concurso',CONC).order('id').limit(1000);
+  let r=qconc(sb.from('questoes').select('*')).order('id').limit(1000);
   if(fd)r=r.eq('disciplina',fd);
   if(fa)r=r.eq('assunto',fa);
   if($('#fb').value)r=r.eq('banca',$('#fb').value);
@@ -683,7 +683,7 @@ async function responder(l){
 
 /* ---------- simulado ---------- */
 $('#iniciar').onclick=async()=>{
-  let r=sb.from('questoes').select('*').eq('concurso',CONC).limit(1000);
+  let r=qconc(sb.from('questoes').select('*')).limit(1000);
   if($('#sd').value)r=r.eq('disciplina',$('#sd').value);
   const {data}=await r;
   const n=Math.max(1,+$('#sn').value||1),min=Math.max(1,+$('#st').value||1);
@@ -721,7 +721,7 @@ async function finalizar(){
 
 /* ---------- histórico ---------- */
 async function hist(){
-  const {data,error}=await sb.from('respostas').select('id,resposta,correta,respondida_em,questoes!inner(id,enunciado,disciplina,assunto,gabarito,concurso)').eq('questoes.concurso',CONC).order('respondida_em',{ascending:false}).limit(150);
+  const {data,error}=await qconc(sb.from('respostas').select('id,resposta,correta,respondida_em,questoes!inner(id,enunciado,disciplina,assunto,gabarito,concurso)'),'questoes').order('respondida_em',{ascending:false}).limit(150);
   if(error)return $('#hbox').innerHTML='<p class="mut">Erro: '+esc(error.message)+'</p>';
   const vis=new Set(),l=(data||[]).filter(r=>{if(!r.questoes)return false;const ult=!vis.has(r.questoes.id);vis.add(r.questoes.id);return $('#so').checked?(ult&&!r.correta):true});
   $('#hbox').innerHTML=l.length?l.map(r=>`<div class="card"><p class="mut">${new Date(r.respondida_em).toLocaleString('pt-BR')} · ${esc(r.questoes.disciplina)}${r.questoes.assunto?' · '+esc(r.questoes.assunto):''}</p>
@@ -761,7 +761,7 @@ $('#refazer').onclick=()=>refazer(bqAll.filter(x=>resp[x.id]&&resp[x.id]!==x.gab
 
 /* ---------- desempenho ---------- */
 async function desemp(){
-  const {data,error}=await sb.from('respostas').select('correta,respondida_em,questoes!inner(disciplina,assunto,concurso)').eq('questoes.concurso',CONC).limit(5000);
+  const {data,error}=await qconc(sb.from('respostas').select('correta,respondida_em,questoes!inner(disciplina,assunto,concurso)'),'questoes').limit(5000);
   if(error)return $('#dbox').innerHTML='<p class="mut">Erro: '+esc(error.message)+'</p>';
   const d=(data||[]).filter(r=>r.questoes);
   if(!d.length)return $('#dbox').innerHTML='<p class="mut">Responda algumas questões para ver o seu desempenho.</p>';
@@ -780,9 +780,9 @@ const hoje=()=>new Date().toLocaleDateString('sv-SE');
 async function inicio(){
   const h=hoje(),ini=new Date();ini.setHours(0,0,0,0);
   const [r,e,f,c,pe]=await Promise.all([
-    sb.from('respostas').select('correta,questoes!inner(concurso)').eq('questoes.concurso',CONC).gte('respondida_em',ini.toISOString()),
+    qconc(sb.from('respostas').select('correta,questoes!inner(concurso)'),'questoes').gte('respondida_em',ini.toISOString()),
     Promise.resolve(),
-    sb.rpc('flashcards_pendentes',{p_concurso:CONC,p_hoje:h}),
+    fcPend(h),
     sb.from('cronograma').select('titulo,disciplina,concluida').eq('concurso',CONC).eq('data',h),epFiltro(sb.from('edital_progresso').select('chave').eq('estudado',true))]);
   const d=r.data||[],t=d.length,ac=d.filter(x=>x.correta).length,ts=c.data||[],ned=ED().reduce((a,m)=>a+m.t.length,0),pctEd=ned?Math.round((pe.data||[]).length/ned*100):0;
   const IC={'questões hoje':'🎯','de acertos hoje':'📈','erros no caderno':'📓','flashcards para revisar':'🗂️','estudado hoje':'⏳','do edital estudado':'📋'};
@@ -858,12 +858,29 @@ const CONCS={
   intro:`<p class="mut" style="margin:-8px 0 14px">Concurso SEDUC-CE 2026 (Edital nº 014/2026) · Professor de Química, código 13. Marque o que você já estudou e revisou.</p>`,
   prova:`<div class="card"><b>Como a prova funciona</b>
   <p class="mut" style="margin:6px 0 0">P1 (30 questões): mínimo de 12 pontos no total e mínimos por matéria: Educação Brasileira 3, Administração Pública 3, Língua Portuguesa 3 e Leitura de Dados 2. P2 (50 questões de Química): mínimo de 20 pontos. Na soma, é preciso fazer ao menos 40 dos 80 pontos. Cada questão vale 1 ponto, sem nota negativa. Depois vêm a Prova Prática (aula de 25 min, 40 pontos, mínimo 20) e a Avaliação de Títulos (até 20 pontos, só classificatória). Prova objetiva prevista para 22/11/2026: confirme no site da CEV/UECE.</p></div>`,vazio:''},
- 'SEDUC-MA':{rotulo:'SEDUC-MA · Professor',edital:[{"id": "lp", "n": "Língua Portuguesa", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Redação oficial", "Princípios, características e formas de tratamento", "M"], ["Ortografia e acentuação gráfica", "", "M"], ["Emprego do sinal indicativo de crase", "", "M"], ["Compreensão e interpretação de textos", "Tipologia e gêneros textuais, inferências", "A"], ["Morfossintaxe", "Classes de palavras e funções sintáticas", "A"], ["Concordância verbal e nominal", "", "A"], ["Regência verbal e nominal", "", "A"], ["Tempos e modos verbais", "", "M"], ["Coordenação e subordinação", "", "A"], ["Conectivos e relações de sentido", "", "A"], ["Reescrita e reestruturação de frases", "Equivalência e correção", "A"]]}, {"id": "mt", "n": "Matemática e Raciocínio Lógico", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Estruturas lógicas e raciocínio lógico", "", "A"], ["Operações com números inteiros e racionais", "", "M"], ["Frações", "", "M"], ["Razões e proporções", "", "A"], ["Porcentagem", "", "A"], ["Estatística básica", "Medidas de tendência central e dispersão; leitura de gráficos e tabelas", "M"]]}, {"id": "gh", "n": "Geografia e História do Maranhão", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Geografia do Maranhão: território", "Localização, divisão regional e aspectos físicos e naturais", "M"], ["Hidrografia e litoral maranhense", "", "M"], ["População e economia do Maranhão", "", "A"], ["Questões ambientais no Maranhão", "", "M"], ["Povos e comunidades tradicionais", "", "M"], ["História do Maranhão: período colonial", "", "M"], ["Balaiada e século XX no Maranhão", "", "A"], ["Cultura e patrimônio maranhense", "", "M"]]}, {"id": "if", "n": "Noções de Informática", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Hardware e software", "", "B"], ["Sistema operacional Windows", "", "M"], ["Ferramentas de escritório e colaboração", "", "A"], ["Correio eletrônico", "", "B"], ["Internet e navegadores", "", "M"], ["Segurança da informação", "Inclui procedimentos de backup", "A"], ["Inteligência artificial generativa", "", "A"], ["LGPD", "", "A"], ["Governo digital", "", "M"]]}, {"id": "qm", "n": "Química (Conhecimentos Específicos)", "p": "Específicos · peso 2", "q": 30, "min": null, "t": [["O mundo e suas transformações: História da Química", "", "B"], ["Ligações químicas", "Iônica, covalente, eletronegatividade, geometria molecular, TLV e orbitais híbridos e moleculares", "A"], ["Estados físicos da matéria", "Sólidos, líquidos e gases", "M"], ["Soluções", "Tipos, concentração, solubilidade, diluição e mistura, padronização, propriedades coligativas, eletrólitos", "A"], ["Modelos atômicos e propriedades dos átomos", "", "A"], ["Funções químicas e suas aplicações", "", "A"], ["Tabela periódica e caracterização dos elementos", "", "A"], ["Cinética química", "", "A"], ["Equilíbrio químico", "", "A"], ["Química Orgânica", "Funções, reações e mecanismos de reação", "A"], ["Química e poluição ambiental", "Poluição do solo, água e ar, resíduos e emissões", "M"], ["Ensino de Química", "Construção do conhecimento e relações entre ciência, tecnologia e sociedade", "M"], ["Práticas de aprendizagem em sustentabilidade e proteção ambiental", "", "M"]]}],dataProva:'2027-04-04',
+ 'SEDUC-MA':{rotulo:'SEDUC-MA · Química',edital:[{"id": "lp", "n": "Língua Portuguesa", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Redação oficial", "Princípios, características e formas de tratamento", "M"], ["Ortografia e acentuação gráfica", "", "M"], ["Emprego do sinal indicativo de crase", "", "M"], ["Compreensão e interpretação de textos", "Tipologia e gêneros textuais, inferências", "A"], ["Morfossintaxe", "Classes de palavras e funções sintáticas", "A"], ["Concordância verbal e nominal", "", "A"], ["Regência verbal e nominal", "", "A"], ["Tempos e modos verbais", "", "M"], ["Coordenação e subordinação", "", "A"], ["Conectivos e relações de sentido", "", "A"], ["Reescrita e reestruturação de frases", "Equivalência e correção", "A"]]}, {"id": "mt", "n": "Matemática e Raciocínio Lógico", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Estruturas lógicas e raciocínio lógico", "", "A"], ["Operações com números inteiros e racionais", "", "M"], ["Frações", "", "M"], ["Razões e proporções", "", "A"], ["Porcentagem", "", "A"], ["Estatística básica", "Medidas de tendência central e dispersão; leitura de gráficos e tabelas", "M"]]}, {"id": "gh", "n": "Geografia e História do Maranhão", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Geografia do Maranhão: território", "Localização, divisão regional e aspectos físicos e naturais", "M"], ["Hidrografia e litoral maranhense", "", "M"], ["População e economia do Maranhão", "", "A"], ["Questões ambientais no Maranhão", "", "M"], ["Povos e comunidades tradicionais", "", "M"], ["História do Maranhão: período colonial", "", "M"], ["Balaiada e século XX no Maranhão", "", "A"], ["Cultura e patrimônio maranhense", "", "M"]]}, {"id": "if", "n": "Noções de Informática", "p": "Gerais · peso 1", "q": null, "min": null, "t": [["Hardware e software", "", "B"], ["Sistema operacional Windows", "", "M"], ["Ferramentas de escritório e colaboração", "", "A"], ["Correio eletrônico", "", "B"], ["Internet e navegadores", "", "M"], ["Segurança da informação", "Inclui procedimentos de backup", "A"], ["Inteligência artificial generativa", "", "A"], ["LGPD", "", "A"], ["Governo digital", "", "M"]]}, {"id": "qm", "n": "Química (Conhecimentos Específicos)", "p": "Específicos · peso 2", "q": 30, "min": null, "t": [["O mundo e suas transformações: História da Química", "", "B"], ["Ligações químicas", "Iônica, covalente, eletronegatividade, geometria molecular, TLV e orbitais híbridos e moleculares", "A"], ["Estados físicos da matéria", "Sólidos, líquidos e gases", "M"], ["Soluções", "Tipos, concentração, solubilidade, diluição e mistura, padronização, propriedades coligativas, eletrólitos", "A"], ["Modelos atômicos e propriedades dos átomos", "", "A"], ["Funções químicas e suas aplicações", "", "A"], ["Tabela periódica e caracterização dos elementos", "", "A"], ["Cinética química", "", "A"], ["Equilíbrio químico", "", "A"], ["Química Orgânica", "Funções, reações e mecanismos de reação", "A"], ["Química e poluição ambiental", "Poluição do solo, água e ar, resíduos e emissões", "M"], ["Ensino de Química", "Construção do conhecimento e relações entre ciência, tecnologia e sociedade", "M"], ["Práticas de aprendizagem em sustentabilidade e proteção ambiental", "", "M"]]}],dataProva:'2027-04-04',
   intro:`<p class="mut" style="margin:-8px 0 14px">Concurso Unificado MA 2026 (Edital nº 01/2026, FCC) · SEDUC-MA · Professor de Química (cargo 24). Marque o que você já estudou e revisou.</p>`,
   prova:`<div class="card"><b>Como a prova funciona</b><p class="mut" style="margin:6px 0 0">Prova objetiva com 50 questões de 5 alternativas: 20 de Conhecimentos Gerais (peso 1) e 30 de Conhecimentos Específicos (peso 2), mais redação dissertativo-argumentativa, no mesmo dia (04/04/2027, 4 horas). Nota mínima de 6,00 na objetiva e de 6,00 na redação. Depois vem a avaliação de títulos (classificatória). Língua Portuguesa e Matemática não são cobradas no bloco geral de quem faz a prova da própria área. Datas sujeitas a alteração: confira no site da FCC.</p><p class="mut" style="margin:8px 0 0"><b>Prioridade de cobrança:</b> <em class="pr prA">Alta</em> <em class="pr prM">Média</em> <em class="pr prB">Baixa</em> Estimativa minha a partir do estilo da FCC e do peso de cada bloco, não é dado oficial. Comece pelos tópicos de prioridade alta.</p></div>`,
+  vazio:''},
+ 'SEDUC-MA-AEE':{rotulo:'SEDUC-MA · Professor AEE',edital:[],dataProva:'2027-04-04',
+  herda:{de:'SEDUC-MA',disc:['Língua Portuguesa','Matemática','Raciocínio Lógico','Geografia do Maranhão','História do Maranhão','Geografia e História do Maranhão','Informática']},
+  intro:`<p class="mut" style="margin:-8px 0 14px">Concurso Unificado MA 2026 (Edital nº 01/2026, FCC) · SEDUC-MA · Professor de Atendimento Educacional Especializado (AEE, opção 12). Marque o que você já estudou e revisou.</p>`,
+  prova:`<div class="card"><b>Como a prova funciona</b><p class="mut" style="margin:6px 0 0">Prova objetiva com 50 questões de 5 alternativas: 20 de Conhecimentos Gerais (peso 1) e 30 de Conhecimentos Específicos (peso 2), mais redação dissertativo-argumentativa, no mesmo dia (04/04/2027, período da manhã, 4 horas no total). Habilitação na objetiva com nota igual ou superior a 6,00. A redação é corrigida apenas para os mais bem classificados na objetiva. Requisito do cargo: licenciatura plena e curso de, no mínimo, 120 horas na área de deficiência intelectual. São 188 vagas (131 ampla concorrência, 19 pessoas com deficiência e 38 candidatos negros), 40 h semanais. Datas sujeitas a alteração: confira no site da FCC.</p><p class="mut" style="margin:8px 0 0"><b>Prioridade de cobrança:</b> <em class="pr prA">Alta</em> <em class="pr prM">Média</em> <em class="pr prB">Baixa</em> Estimativa minha a partir do estilo da FCC e dos sete eixos do conteúdo específico no edital, não é dado oficial. Os subtópicos são uma organização minha: confira com o Anexo V do edital.</p></div>`,
   vazio:''}
 };
+CONCS['SEDUC-MA-AEE'].edital=CONCS['SEDUC-MA'].edital.filter(m=>m.id!=='qm').concat([{"id": "ae", "n": "Atendimento Educacional Especializado (Conhecimentos Específicos)", "p": "Específicos · peso 2", "q": 30, "min": null, "t": [["Fundamentos da educação especial e inclusiva", "Educação especial na perspectiva da educação inclusiva; histórico e princípios", "A"], ["AEE: objetivos, organização e atribuições do professor", "Sala de recursos multifuncionais; funcionamento do atendimento", "A"], ["Articulação do AEE com a sala comum, a família e a comunidade escolar", "Ensino colaborativo", "A"], ["Público-alvo: pessoas com deficiência", "Deficiência intelectual, física, visual, auditiva e surdocegueira; deficiência múltipla", "A"], ["Transtorno do Espectro Autista (TEA)", "", "A"], ["Altas habilidades/superdotação", "", "M"], ["Planejamento, execução e avaliação do AEE", "Estudo de caso e plano de atendimento (Plano de AEE)", "A"], ["Acessibilidade e tecnologia assistiva", "Recursos, ajudas técnicas e barreiras", "A"], ["Comunicação alternativa e atendimento a diferentes deficiências", "Libras, Braille e recursos de comunicação", "M"], ["Currículo e avaliação inclusivos", "Adaptações curriculares e avaliação da aprendizagem", "M"], ["Desenho Universal para a Aprendizagem (DUA)", "", "A"], ["Legislação e políticas públicas", "Constituição Federal, LDB, Estatuto da Pessoa com Deficiência (Lei 13.146/2015), Política Nacional de Educação Especial (2008) e normas do AEE", "A"], ["Diversidade, combate ao capacitismo e trabalho colaborativo", "", "M"]]}]);
+/* resumos e fixação herdados */
+Object.keys(CONCS).forEach(k=>{const h=CONCS[k].herda;if(!h)return;RES[k]=RES[k]||{};FIX[k]=FIX[k]||{};
+  h.disc.forEach(d=>{if(RES[h.de]&&RES[h.de][d]&&!RES[k][d]){RES[k][d]=RES[h.de][d];FIX[k][d]=(FIX[h.de]||{})[d]||{}}})});
 const C=()=>CONCS[CONC],ED=()=>C().edital;
+/* cargos que herdam as matérias gerais de outro cargo do mesmo concurso */
+const HD=()=>CONCS[CONC]&&CONCS[CONC].herda;
+function qconc(q,fk){const h=HD();
+  if(!h)return fk?q.eq(fk+'.concurso',CONC):q.eq('concurso',CONC);
+  const ex=`concurso.eq.${CONC},and(concurso.eq.${h.de},disciplina.in.(${h.disc.map(d=>'"'+d+'"').join(',')}))`;
+  return fk?q.or(ex,{foreignTable:fk}):q.or(ex)}
+async function fcPend(h){const a=await sb.rpc('flashcards_pendentes',{p_concurso:CONC,p_hoje:h});const hd=HD();if(!hd)return a;
+  const b=await sb.rpc('flashcards_pendentes',{p_concurso:hd.de,p_hoje:h});return {data:(a.data||0)+(b.data||0),error:a.error||b.error}}
 const epFiltro=q=>CONC==='SEDUC-CE'?q.not('chave','like','%|%'):q.like('chave',CONC+'|%');
 const ek=k=>CONC==='SEDUC-CE'?k:CONC+'|'+k;
 let EP={},edAb={};
