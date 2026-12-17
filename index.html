@@ -46,30 +46,32 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .tag{font-family:var(--ui);display:inline-block;font-size:.8rem;background:var(--acl);color:var(--ac);padding:3px 10px;border-radius:999px;margin:0 4px 4px 0}
 #timer{position:sticky;top:8px;background:var(--card);border:1px solid var(--bd);padding:10px 14px;border-radius:12px;margin-bottom:14px;font-weight:700;z-index:2;box-shadow:var(--sh)}
 #login{max-width:360px;margin:12vh auto;padding:0 16px}
-#login:not([hidden]){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr);min-height:100vh;max-width:none;margin:0;padding:0}
-#login .card{align-self:center;justify-self:center;width:min(380px,calc(100% - 32px));margin:28px 16px}
-.lcover{position:relative;overflow:hidden;color:#fff;background:linear-gradient(150deg,#0f2e20,#1b4631 55%,#2e6b48);display:flex;align-items:center;padding:48px clamp(24px,5vw,72px)}
-.lcover:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:#f59e0b;opacity:.14;right:-170px;top:-170px}
-.lcover:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:#3fb27f;opacity:.14;left:-150px;bottom:-170px}
-.lc-in{position:relative;z-index:1;max-width:620px}
-.lc-logo{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+#login:not([hidden]){position:relative;overflow:hidden;min-height:100vh;max-width:none;margin:0;padding:clamp(24px,4vw,56px) clamp(16px,4vw,64px);color:#fff;background:linear-gradient(150deg,#0f2e20,#1b4631 55%,#2e6b48);display:flex;flex-direction:column;align-items:center}
+#login:before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:#f59e0b;opacity:.13;right:-200px;top:-200px}
+#login:after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:#3fb27f;opacity:.14;left:-180px;bottom:-200px}
+#login>*{position:relative;z-index:1}
+.lc-head{text-align:center;max-width:820px}
+.lc-logo{display:inline-flex;align-items:center;gap:16px;margin-bottom:20px}
 .lc-ic{width:64px;height:64px;padding:8px;border-radius:16px;background:#fff;display:block;flex:none}
-.lc-wm{font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:2rem;line-height:.95;letter-spacing:-.5px}
+.lc-wm{font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:2rem;line-height:.95;letter-spacing:-.5px;text-align:left}
 .lc-wm small{display:block;font-weight:500;font-size:1.15rem;letter-spacing:0;color:#f59e0b}
 .lc-tag{display:inline-block;background:#f59e0b;color:#1b4631;font-weight:800;font-size:.8rem;padding:6px 16px;border-radius:999px;letter-spacing:.03em}
-.lcover h1{font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:clamp(2rem,4.2vw,3.4rem);line-height:1.05;margin:16px 0 12px;letter-spacing:-1px}
-.lcover h1 em{font-style:normal;color:#f59e0b}
-.lc-sub{font-size:1.05rem;line-height:1.5;color:#d6efe2;margin:0 0 24px}
-.lc-ben{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
-.lc-ben div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px}
-.lc-ben b{display:block;font-size:1.25rem;color:#f59e0b}
-.lc-ben span{font-size:.86rem;color:#e3efe7;line-height:1.35;display:block;margin-top:2px}
+.lc-head h1{font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.05;margin:14px 0 10px;letter-spacing:-1px}
+.lc-head h1 em{font-style:normal;color:#f59e0b}
+.lc-sub{font-size:1.05rem;line-height:1.5;color:#d6efe2;margin:0 0 6px}
+.lc-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px) minmax(0,1fr);gap:28px;align-items:center;width:100%;max-width:1180px;margin:26px 0}
+.lc-col{display:grid;gap:14px}
+.lc-col div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px 18px}
+.lc-col b{display:block;font-size:1.15rem;color:#f59e0b}
+.lc-col span{font-size:.88rem;color:#e3efe7;line-height:1.4;display:block;margin-top:3px}
+#login .card{width:100%;margin:0;color:var(--tx);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.lc-met{text-align:center}
 .lc-met h3{margin:0 0 10px;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:#9fe0bd}
-.lc-met ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;counter-reset:m}
-.lc-met li{counter-increment:m;background:#fff;color:#1b4631;border-radius:999px;padding:8px 14px 8px 8px;font-size:.88rem;display:block;white-space:nowrap}
+.lc-met ol{list-style:none;margin:0;padding:0;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;counter-reset:m}
+.lc-met li{counter-increment:m;background:#fff;color:#1b4631;border-radius:999px;padding:8px 16px 8px 8px;font-size:.9rem;white-space:nowrap}
 .lc-met li:before{content:counter(m);width:24px;height:24px;border-radius:50%;background:#1b4631;color:#fff;display:inline-grid;place-items:center;font-weight:800;font-size:.8rem;margin-right:8px;vertical-align:middle}
-.lc-fine{font-size:.72rem;color:#9fc9b4;margin:22px 0 0}
-@media(max-width:860px){#login:not([hidden]){grid-template-columns:1fr;min-height:0}.lcover{padding:26px 20px}.lc-ben,.lc-met,.lc-sub{display:none}.lcover h1{font-size:1.9rem;margin:12px 0 0}.lc-logo{margin-bottom:16px}.lc-fine{display:none}}
+.lc-fine{font-size:.74rem;color:#9fc9b4;margin:20px 0 0;text-align:center}
+@media(max-width:900px){.lc-main{grid-template-columns:1fr;gap:16px;margin:18px 0}.lc-main #login-card-slot{order:-1}.lc-col.l,.lc-col.r{grid-template-columns:1fr 1fr}.lc-sub{display:none}.lc-col span{font-size:.8rem}}
 
 #login input{width:100%;margin-bottom:10px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
 @media(max-width:640px){
@@ -318,24 +320,19 @@ header .ghost{white-space:nowrap}
 </head>
 <body>
 <div id="login" hidden>
-<div class="lcover">
-  <div class="lc-in">
-    <div class="lc-logo"><span class="lc-ic"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M92 292Q172 264 250 298V424Q172 392 92 416Z" fill="#1b4631"/><path d="M420 292Q340 264 262 298V424Q340 392 420 416Z" fill="#3f8a5f"/><path d="M164 184L226 244L352 112" fill="none" stroke="#f59e0b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lc-wm">R14<small>Concursos</small></span></div>
-    <span class="lc-tag">Professor do AEE · Banca FCC</span>
+  <div class="lc-head">
+    <div class="lc-logo"><span class="lc-ic"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M92 292Q172 264 250 298V424Q172 392 92 416Z" fill="#1b4631"/><path d="M420 292Q340 264 262 298V424Q340 392 420 416Z" fill="#3f8a5f"/><path d="M164 184L226 244L352 112" fill="none" stroke="#f59e0b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lc-wm">R14<small>Concursos</small></span></div><br>
+    <span class="lc-tag">Todos os cargos · Banca FCC</span>
     <h1>Concurso <em>SEDUC&nbsp;MA</em> 2026</h1>
     <p class="lc-sub">Prova em 04/04/2027. Estude com questões no estilo da banca, resumos e um plano feito pelo seu tempo.</p>
-    <div class="lc-ben">
-      <div><b>+1.800</b><span>questões no estilo FCC, com comentário</span></div>
-      <div><b>+120</b><span>resumos, cada um com 15 questões de fixação</span></div>
-      <div><b>Flashcards</b><span>para memorizar leis e conceitos</span></div>
-      <div><b>Cronograma</b><span>montado pelos minutos que você tem por dia</span></div>
-    </div>
-    <div class="lc-met"><h3>Nosso método</h3>
-      <ol><li><b>Leia</b> o resumo</li><li><b>Fixe</b> com 15 questões</li><li><b>Revise</b> erros e flashcards</li><li><b>Simule</b> e acompanhe</li></ol></div>
-    <p class="lc-fine">Material independente de preparação, sem vínculo com a SEDUC-MA nem com a banca organizadora.</p>
   </div>
-</div>
-  <div class="card">
+  <div class="lc-main">
+    <div class="lc-col l">
+      <div><b>Banco de questões</b><span>no estilo FCC, com comentário e filtro por assunto</span></div>
+      <div><b>Resumos com fixação</b><span>15 questões ao fim de cada resumo</span></div>
+      <div><b>Flashcards</b><span>para memorizar leis e conceitos</span></div>
+    </div>
+    <div id="login-card-slot"><div class="card">
     <h2 style="margin-top:0" id="ltit">Entrar</h2>
     <input id="em" type="email" placeholder="E-mail" autocomplete="username">
     <input id="pw" type="password" placeholder="Senha" autocomplete="current-password">
@@ -344,7 +341,16 @@ header .ghost{white-space:nowrap}
     <p id="lerr" class="mut" style="color:var(--er)"></p>
     <p class="mut" style="text-align:center;margin:6px 0 0" id="lesq"><a href="#" id="lforg">Esqueci minha senha</a></p>
     <p class="mut" style="text-align:center;margin:6px 0 0"><a href="#" id="lmod">Não tem conta? Criar conta</a></p>
+  </div></div>
+    <div class="lc-col r">
+      <div><b>Cronograma</b><span>montado pelos minutos que você tem por dia</span></div>
+      <div><b>Simulados</b><span>cronometrados, para treinar o ritmo da prova</span></div>
+      <div><b>Caderno de erros</b><span>revise só o que você errou e acompanhe seu desempenho</span></div>
+    </div>
   </div>
+  <div class="lc-met"><h3>Nosso método</h3>
+    <ol><li><b>Leia</b> o resumo</li><li><b>Fixe</b> com 15 questões</li><li><b>Revise</b> erros e flashcards</li><li><b>Simule</b> e acompanhe</li></ol></div>
+  <p class="lc-fine">Material independente de preparação, sem vínculo com a SEDUC-MA nem com a banca organizadora.</p>
 </div>
 
 <div id="app" hidden>
