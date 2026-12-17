@@ -577,16 +577,23 @@ const pend=()=>bqAll;
 const CORES=[['#8a3d12','#d98a0a'],['#27278a','#7c3aed'],['#a3224a','#e8527a'],['#0f5f8a','#2fa8dc'],['#5b3a8a','#c05ad8']];
 const ico=n=>/qu[ií]m/i.test(n)?'⚗️':/portugu|reda/i.test(n)?'📖':/matem|racioc/i.test(n)?'🧮':/legisl|direito|const/i.test(n)?'⚖️':/f[ií]s/i.test(n)?'🧲':/bio/i.test(n)?'🧬':/hist/i.test(n)?'🏛️':/geo/i.test(n)?'🌎':'📚';
 let bqAll=[],fd='',fa='',iniciou=false,modoErros=false;
-function bancoHome(){
+const GRUPOS={'Conhecimentos Específicos':['Educação Especial','Educação Inclusiva','Estatuto da Pessoa com Deficiência (LBI)','LDB']};
+let grpAtual='';
+function bancoHome(g){
+  if(typeof g!=='string')g='';grpAtual=g;
   const bq=pend();redo.clear();iniciou=false;modoErros=false;tmPause();$('#stopw').hidden=true;fila=[];$('#qbox').innerHTML='';$('#qfront').hidden=true;$('#qhome').hidden=false;
   const ds={};bq.forEach(r=>{const d=ds[r.disciplina]=ds[r.disciplina]||{n:0,f:0,as:{}};d.n++;if(resp[r.id])d.f++;if(r.assunto)d.as[r.assunto]=1});
   const nomes=Object.keys(ds).sort();
   const card=(i,ic,t,sub,pill,go)=>`<button class="fc" style="--c1:${CORES[i%5][0]};--c2:${CORES[i%5][1]}" data-go="${esc(go)}"><span class="ic">${ic}</span><b>${esc(t)}</b><span class="sub">${esc(sub)}</span><span class="pill">${pill}</span><span class="arr">➜</span></button>`;
-  let h=nomes.map((n,i)=>{const a=Object.keys(ds[n].as);return card(i,ico(n),n,a.length?a.slice(0,3).join(', ')+(a.length>3?' e mais '+(a.length-3):''):'Todos os assuntos',ds[n].f+'/'+ds[n].n+' respondidas','d:'+n)}).join('');
-  if(nomes.length>1)h=card(nomes.length,'🗂️','Todas as disciplinas','Todos os assuntos em uma só lista.',bq.filter(r=>resp[r.id]).length+'/'+bq.length+' respondidas','d:*')+h;
-  h+='<button class="fc fx" data-go="x:d"><span class="bd">MEU</span><span class="ic">📊</span><b>Meu desempenho</b><span class="sub">Seus acertos e erros por disciplina e assunto: veja o que revisar.</span><span class="pill">acompanhe sua evolução</span><span class="arr">➜</span></button>';
-  $('#qhome').innerHTML=`<h2 class="hi">Banco de Questões</h2><p class="mut" style="margin:-8px 0 14px">Escolha uma frente de estudo. Depois filtre por assunto.</p><div class="fcs">${bq.length?h:'<p class="mut">'+(bqAll.length?'Você respondeu todas as questões! Revise os erros no Caderno de Erros.':'O banco ainda está vazio. Importe as questões no Supabase.')+'</p>'}</div>`;
-  document.querySelectorAll('#qhome [data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='x:d'?ver('d'):frente(g.slice(2))});
+  const membros=new Set();Object.values(GRUPOS).forEach(l=>l.forEach(x=>{if(ds[x])membros.add(x)}));
+  const lista=g?nomes.filter(n=>(GRUPOS[g]||[]).includes(n)):nomes.filter(n=>!membros.has(n));
+  let h=lista.map((n,i)=>{const a=Object.keys(ds[n].as);return card(i,ico(n),n,a.length?a.slice(0,3).join(', ')+(a.length>3?' e mais '+(a.length-3):''):'Todos os assuntos',ds[n].f+'/'+ds[n].n+' respondidas','d:'+n)}).join('');
+  if(!g)Object.entries(GRUPOS).forEach(([gn,l],k)=>{const m=l.filter(x=>ds[x]);if(!m.length)return;const n=m.reduce((a,x)=>a+ds[x].n,0),f=m.reduce((a,x)=>a+ds[x].f,0);h+=card(lista.length+k+1,'🎓',gn,m.join(', '),f+'/'+n+' respondidas','g:'+gn)});
+  if(!g&&nomes.length>1)h=card(nomes.length,'🗂️','Todas as disciplinas','Todos os assuntos em uma só lista.',bq.filter(r=>resp[r.id]).length+'/'+bq.length+' respondidas','d:*')+h;
+  if(!g)h+='<button class="fc fx" data-go="x:d"><span class="bd">MEU</span><span class="ic">📊</span><b>Meu desempenho</b><span class="sub">Seus acertos e erros por disciplina e assunto: veja o que revisar.</span><span class="pill">acompanhe sua evolução</span><span class="arr">➜</span></button>';
+  $('#qhome').innerHTML=`${g?'<button class="nb" id="gback" type="button" style="margin-bottom:10px">← Banco de Questões</button>':''}<h2 class="hi">${g?esc(g):'Banco de Questões'}</h2><p class="mut" style="margin:-8px 0 14px">${g?'Escolha a disciplina. Depois filtre por assunto.':'Escolha uma frente de estudo. Depois filtre por assunto.'}</p><div class="fcs">${bq.length?h:'<p class="mut">'+(bqAll.length?'Você respondeu todas as questões! Revise os erros no Caderno de Erros.':'O banco ainda está vazio. Importe as questões no Supabase.')+'</p>'}</div>`;
+  if(g)$('#gback').onclick=()=>bancoHome();
+  document.querySelectorAll('#qhome [data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='x:d'?ver('d'):g.startsWith('g:')?bancoHome(g.slice(2)):frente(g.slice(2))});
 }
 function frente(d){
   fd=d==='*'?'':d;fa='';iniciou=false;modoErros=false;redo.clear();
@@ -602,7 +609,7 @@ function chips(){
   $('#qchips').innerHTML=chip('','Todos os assuntos',base.filter(r=>resp[r.id]).length+'/'+base.length)+Object.entries(c).sort().map(([a,x])=>chip(a,a,x[1]+'/'+x[0])).join('');
   document.querySelectorAll('#qchips .chip').forEach(b=>b.onclick=()=>{fa=b.dataset.a;iniciou=true;chips();buscar()});
 }
-$('#qback').onclick=bancoHome;
+$('#qback').onclick=()=>bancoHome(grpAtual);
 let tmS=0,tmRun=false,tmI=null,tmDia='',tmSave=0;
 const tmKey=d=>'tempo:'+d;
 const tmFmt=()=>[Math.floor(tmS/3600),Math.floor(tmS%3600/60),tmS%60].map(n=>String(n).padStart(2,'0')).join(':');
