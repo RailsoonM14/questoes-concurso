@@ -454,6 +454,51 @@ h4.ad2-h small{font-weight:400}
 .dz-vz{text-align:center;padding:30px 20px}
 @media(max-width:860px){.dz-row{grid-template-columns:1fr}.dz-hero{justify-content:center;text-align:center}}
 @media(max-width:480px){.dz-pd{grid-template-columns:96px 1fr 40px}.dz-hm i{width:14px;height:14px}}
+.cr-hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:14px;background:linear-gradient(135deg,var(--card),var(--acl))}
+.cr-rw{position:relative;width:112px;height:112px;flex:none}.cr-rw>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cr-rw b{font-size:1.5rem;line-height:1}.cr-rw small{color:var(--mut);font-size:.72rem}
+.cr-hi{flex:1;min-width:230px}
+.cr-pills{display:flex;gap:8px;flex-wrap:wrap}
+.cr-p{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:.84rem}.cr-p.late{background:var(--erbg);border-color:var(--er);color:var(--er)}.cr-p.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.cr-atr{border:1px solid var(--er);background:var(--erbg);margin-bottom:14px}
+.cr-ah{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.cr-ah small{display:block}
+.cr-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cr-tabs .chip{padding:8px 15px;font-size:.9rem}
+.cr-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.cr-nav b{flex:1;text-align:center}.cr-nav .chip{padding:6px 14px}
+.cr-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.cr-dp{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit}
+.cr-dp small{font-size:.66rem;color:var(--mut);font-weight:700}.cr-dp b{font-size:1.1rem}.cr-dp span{font-size:.7rem;color:var(--mut)}
+.cr-dp.ok{background:var(--okbg);border-color:var(--ok)}.cr-dp.late{background:var(--erbg);border-color:var(--er)}.cr-dp.part{background:color-mix(in srgb,#d98a00 14%,var(--card))}
+.cr-dp.hj b{color:#e07b00}.cr-dp.sel{outline:2px solid var(--ac);outline-offset:1px}
+.cr-dh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cr-hj{background:#f59e0b;color:#1b2b20;font-size:.66rem;padding:2px 8px;border-radius:999px;vertical-align:middle;font-weight:800}
+.cr-t{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 10px;align-items:center;padding:11px 10px;border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;background:var(--card)}
+.cr-t.ok{background:var(--okbg);border-color:transparent}.cr-t.ok .cr-m b{text-decoration:line-through;opacity:.65}.cr-t.late{border-color:var(--er)}.cr-t.pv{background:var(--erbg);border-color:var(--er)}
+.cr-c{width:28px;height:28px;border-radius:50%;border:2px solid var(--ac);background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;font-size:.85rem;padding:0;transition:transform .15s}
+.cr-c:hover{transform:scale(1.1)}.cr-t.ok .cr-c{background:var(--ok);border-color:var(--ok)}
+.cr-m{min-width:0}.cr-m b{display:block;font-size:.92rem;font-weight:600;margin-top:3px;overflow-wrap:anywhere}
+.cr-l{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cr-tag{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:2px 7px;background:var(--acl);color:var(--ac)}
+.cr-tag.ler{background:#e3f0ff;color:#1f5fae}.cr-tag.fix{background:#efe5ff;color:#6a3fb0}.cr-tag.pra{background:#fff0d9;color:#a8620a}.cr-tag.rev{background:#ffe5e0;color:#b5402f}.cr-tag.sim{background:#dff3e6;color:#1f7a45}.cr-tag.pv{background:var(--er);color:#fff}
+[data-theme=dark] .cr-tag.ler{background:#1b3250;color:#8fc0ff}[data-theme=dark] .cr-tag.fix{background:#2d2347;color:#c5a8ff}[data-theme=dark] .cr-tag.pra{background:#47341a;color:#ffc66b}[data-theme=dark] .cr-tag.rev{background:#4a2420;color:#ff9f90}[data-theme=dark] .cr-tag.sim{background:#173a26;color:#7fe0a5}
+.cr-ds{font-size:.72rem;border-radius:999px;padding:1px 9px;background:hsl(var(--h) 55% 92%);color:hsl(var(--h) 55% 28%)}
+[data-theme=dark] .cr-ds{background:hsl(var(--h) 30% 22%);color:hsl(var(--h) 60% 80%)}
+.cr-lt{font-size:.72rem;color:var(--er);font-weight:700}
+.cr-go{border:0;background:var(--ac);color:var(--onac);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.cr-mo{border:0;background:none;color:var(--mut);font-size:1.2rem;cursor:pointer;padding:4px 6px}
+.cr-ex{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.cr-ex button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:6px 12px;font-size:.82rem;cursor:pointer}.cr-ex .del{color:var(--er);border-color:var(--er)}
+.cr-add{width:100%;border:1.5px dashed var(--bd);background:none;color:var(--ac);border-radius:14px;padding:11px;font-weight:600;cursor:pointer;margin-top:4px}.cr-add:hover{border-color:var(--ac);background:var(--acl)}
+.cr-free{text-align:center;padding:14px 0}
+.cr-mg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cr-mg>small{text-align:center;color:var(--mut);font-weight:700;font-size:.7rem;padding-bottom:2px}
+.cr-mc{min-height:64px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:inherit;min-width:0}
+.cr-mc b{font-size:.9rem}.cr-mc small{font-size:.62rem;color:var(--mut)}.cr-mc em{font-style:normal;font-size:.9rem}
+.cr-mc span{display:block;width:80%;height:5px;border-radius:99px;background:var(--acl);overflow:hidden}.cr-mc span i{display:block;height:100%;background:var(--ok)}
+.cr-mc.fora{opacity:.4}.cr-mc.hj b{color:#e07b00}.cr-mc.sel{outline:2px solid var(--ac)}
+.cr-mc.ok{background:var(--okbg)}.cr-mc.late{background:var(--erbg);border-color:var(--er)}.cr-mc.part{background:color-mix(in srgb,#d98a00 14%,var(--card))}
+.cr-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--mut)}.cr-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;border:1px solid var(--bd)}
+.cr-lg .ok{background:var(--okbg)}.cr-lg .late{background:var(--erbg)}.cr-lg .part{background:color-mix(in srgb,#d98a00 30%,var(--card))}.cr-lg .pend{background:var(--card)}
+.cr-dsr{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 44px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}.cr-dsr b{font-size:.9rem;display:block}.cr-dsr small{font-size:.76rem}.cr-dsr em{font-style:normal;font-weight:800;text-align:right}
+.cr-vz{text-align:center;padding:28px 20px}
+.cr-ts{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#1b4631;color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:400}.cr-ts.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.cr-t{grid-template-columns:auto 1fr auto}.cr-go{grid-column:2/3;justify-self:start}.cr-mo{grid-row:1;grid-column:3}.cr-mc{min-height:54px}.cr-mc small{display:none}.cr-dsr{grid-template-columns:1fr 70px 40px}}
 </style>
 </head>
 <body>
@@ -580,7 +625,7 @@ h4.ad2-h small{font-weight:400}
 
   <section id="v-c" hidden>
     <h2 class="hi">📅 Cronograma</h2>
-    <p class="mut" style="margin:-8px 0 14px">Toque no círculo para concluir uma tarefa e no texto para ver tudo (e apagar).</p>
+    <p class="mut" style="margin:-8px 0 14px">Seu plano até a prova: marque as tarefas, abra o conteúdo com um toque e reagende o que atrasar.</p>
     <details class="card" style="margin-bottom:16px">
       <summary>➕ Nova tarefa</summary>
       <div class="row" style="margin-top:12px"><input id="ct" placeholder="Tarefa (ex.: estudar densidade)"><input id="cdis" placeholder="Disciplina (opcional)"><input id="cd" type="date" aria-label="Data"><button class="btn p" id="cadd">Adicionar</button></div>
@@ -1199,7 +1244,7 @@ $('#edbox').addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dat
 
 /* ---------- cronograma ---------- */
 $('#cd').value=hoje();
-let CR=[],crAb={};
+let CR=[],crAb={},CRV='agenda',CRSel=null,CRMes=null;
 const crTent={};
 async function cron(){
   crPainel();
@@ -1211,43 +1256,115 @@ async function cron(){
     const r=await sb.rpc('copiar_cronograma_modelo',{p_concurso:CONC});
     if(r.data>0)return cron();
   }
+  if(!CRSel)CRSel=hoje();
   crDesenha();
-  const a=document.querySelector('.wk.cur');if(a)a.scrollIntoView({block:'start'});
 }
-function crChip(t){
-  const prova=/^dia da prova/i.test(t.titulo),ab=crAb[t.id],lab=prova?'🎯 Dia da prova':(t.disciplina||'');
-  return `<div class="ck${t.concluida?' ok':''}${prova?' pv':''}${ab?' ab':''}" data-id="${t.id}"><button class="cok" data-a="ok" type="button" aria-label="${t.concluida?'Desmarcar':'Concluir'} tarefa">${t.concluida?'✓':''}</button><button class="ctx" data-a="ab" type="button" title="${esc(t.titulo)}">${lab?`<b>${esc(lab)}</b>`:''}<span>${esc(t.titulo)}</span></button>${ab?'<button class="cx" data-a="del" type="button">Apagar tarefa</button>':''}</div>`;
+const crD=s=>new Date(s+'T12:00'),crI=d=>d.toLocaleDateString('sv-SE'),crDM=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const crSeg=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const crProva=t=>/^dia da prova/i.test(t.titulo);
+function crTipo(t){
+  const s=(t.titulo||'').replace(/^🪄\s*/,'');let m;
+  if(crProva(t))return{tp:'Prova',tt:'Dia da prova',c:'pv'};
+  if((m=s.match(/^Ler:\s*(.*)$/)))return{tp:'Ler',tt:m[1],c:'ler',res:m[1]};
+  if((m=s.match(/^Fixar \(15 questões\):\s*(.*)$/)))return{tp:'Fixar',tt:m[1],c:'fix',res:m[1]};
+  if((m=s.match(/^Prática:\s*(.*)$/)))return{tp:'Prática',tt:m[1],c:'pra'};
+  if((m=s.match(/^Revisão:\s*(.*)$/)))return{tp:'Revisão',tt:m[1],c:'rev'};
+  if(/^Simulado/i.test(s))return{tp:'Simulado',tt:s,c:'sim'};
+  if(/^Véspera/i.test(s))return{tp:'Véspera',tt:s.replace(/^Véspera:\s*/,''),c:'rev'};
+  return{tp:'Tarefa',tt:s,c:'man'};
+}
+function crAbrir(t){
+  const k=crTipo(t),d=t.disciplina,R=RES[CONC]||{};
+  if(k.res&&d&&R[d]){const i=R[d].findIndex(x=>x.t===k.res);if(i>=0){ver('t');estudar(d,i);return}}
+  if(k.tp==='Simulado'){ver('s');return}
+  if(k.tp==='Véspera'){ver('f');return}
+  if(d){ver('q');frente(d);return}
+  ver('q')}
+const crPodeAbrir=t=>{const k=crTipo(t);return k.tp!=='Prova'&&(k.tp!=='Tarefa'||!!t.disciplina)};
+function crLinha(t,h){
+  const k=crTipo(t),late=!t.concluida&&t.data<h&&k.tp!=='Prova',ab=crAb[t.id];
+  const hue=[...(t.disciplina||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,0);
+  return `<div class="cr-t${t.concluida?' ok':''}${late?' late':''}${k.tp==='Prova'?' pv':''}" data-id="${t.id}"><button class="cr-c" data-a="ok" type="button" aria-label="${t.concluida?'Desmarcar':'Concluir'} tarefa">${t.concluida?'✓':''}</button>
+  <div class="cr-m"><div class="cr-l"><span class="cr-tag ${k.c}">${k.tp==='Prova'?'🎯 Prova':k.tp}</span>${t.disciplina?`<span class="cr-ds" style="--h:${hue}">${esc(t.disciplina)}</span>`:''}${late?`<span class="cr-lt">atrasada · ${crDM(crD(t.data))}</span>`:''}</div><b>${esc(k.tt)}</b></div>
+  ${crPodeAbrir(t)&&!t.concluida?'<button class="cr-go" data-a="go" type="button">Abrir ▸</button>':''}<button class="cr-mo" data-a="mo" type="button" aria-label="Mais opções">⋮</button>
+  ${ab?`<div class="cr-ex"><button data-a="amanha" type="button">➡ Mover para amanhã</button><button class="del" data-a="del" type="button">🗑 Apagar</button></div>`:''}</div>`;
 }
 function crDesenha(){
   const b=$('#cbox');
-  if(!CR.length)return b.innerHTML='<p class="mut">Nenhuma tarefa ainda. Use "Montar meu cronograma" acima, adicione uma tarefa ou importe o cronograma no Supabase.</p>';
-  const h=hoje(),por={};CR.forEach(t=>(por[t.data]=por[t.data]||[]).push(t));
-  const dt=s=>new Date(s+'T12:00'),iso=d=>d.toLocaleDateString('sv-SE'),dm=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-  const ini=dt(CR[0].data);ini.setDate(ini.getDate()-(ini.getDay()+6)%7);
-  const fim=dt(CR[CR.length-1].data),nome=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
-  let html='',n=0;
-  for(let w=new Date(ini);w<=fim;w.setDate(w.getDate()+7)){
-    n++;let tot=0,ok=0;const col=[];
-    for(let i=0;i<7;i++){const d=new Date(w);d.setDate(d.getDate()+i);const k=iso(d),ts=por[k]||[];tot+=ts.length;ok+=ts.filter(x=>x.concluida).length;col.push({d,k,ts,i})}
-    const atual=h>=col[0].k&&h<=col[6].k;
-    html+=`<div class="wk${atual?' cur':''}"><div class="wkh"><b>Semana ${n}</b><span class="wkb">${dm(col[0].d)} a ${dm(col[6].d)}${atual?' · esta semana':''}</span><span class="wkb">${ok}/${tot} feitas</span></div><div class="wkg">${col.map(c=>`<div class="dy${c.k===h?' hj':''}${c.k<h?' ps':''}"><div class="dh">${nome[c.i]} ${dm(c.d)}${c.k===h?' • HOJE':''}</div>${c.ts.length?c.ts.map(crChip).join(''):'<span class="dv">—</span>'}</div>`).join('')}</div></div>`;
+  if(!CR.length)return b.innerHTML='<div class="card cr-vz"><div style="font-size:2.2rem">🗓️</div><h3 style="margin:6px 0">Seu cronograma ainda está vazio</h3><p class="mut">Abra "Montar meu cronograma pelo tempo que tenho" acima: informe os minutos de cada dia e eu distribuo resumos, fixações, revisões e simulados até a prova. Você também pode adicionar tarefas manualmente.</p></div>';
+  const h=hoje(),C=CONCS[CONC]||{},real=CR.filter(t=>!crProva(t)),feitas=real.filter(t=>t.concluida).length,tot=real.length,pct=tot?Math.round(feitas/tot*100):0;
+  const atras=real.filter(t=>!t.concluida&&t.data<h).sort((a,b)=>a.data.localeCompare(b.data));
+  const dp=C.dataProva,dias=dp?Math.ceil((crD(dp)-crD(h))/864e5):null;
+  const por={};CR.forEach(t=>(por[t.data]=por[t.data]||[]).push(t));
+  // sequência: dias passados com tarefas 100% feitas (ignora dias sem tarefa)
+  let seq=0;{const ks=Object.keys(por).filter(k=>k<=h&&por[k].some(t=>!crProva(t))).sort().reverse();for(const k of ks){const L=por[k].filter(t=>!crProva(t));if(L.every(t=>t.concluida))seq++;else if(k===h)continue;else break}}
+  const hojeL=(por[h]||[]).filter(t=>!crProva(t)),hojeOk=hojeL.filter(t=>t.concluida).length;
+  const ring=(p,sz,cor)=>{const r=sz/2-7,c=2*Math.PI*r;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--acl)" stroke-width="9"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${cor}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 ${sz/2} ${sz/2})" style="transition:stroke-dashoffset .8s"/></svg>`};
+  const hero=`<div class="card cr-hero"><div class="cr-rw">${ring(pct,112,'var(--ac)')}<div><b>${pct}%</b><small>concluído</small></div></div>
+   <div class="cr-hi"><h3 style="margin:0">${feitas} de ${tot} tarefas feitas</h3>
+   <p class="mut" style="margin:4px 0 10px">${hojeL.length?(hojeOk===hojeL.length?'Hoje está em dia. Muito bem! 🎉':`Hoje: ${hojeOk} de ${hojeL.length} tarefas concluídas.`):'Hoje não há tarefas no plano.'}</p>
+   <div class="cr-pills">${dias!==null?`<span class="cr-p">⏳ <b>${dias>0?dias:0}</b> ${dias===1?'dia':'dias'} para a prova</span>`:''}<span class="cr-p">🔥 <b>${seq}</b> ${seq===1?'dia':'dias'} em dia</span>${atras.length?`<span class="cr-p late">⚠️ <b>${atras.length}</b> atrasada${atras.length>1?'s':''}</span>`:'<span class="cr-p ok">✅ Nada atrasado</span>'}</div></div></div>`;
+  const atr=atras.length?`<div class="card cr-atr"><div class="cr-ah"><div><b>⚠️ ${atras.length} tarefa${atras.length>1?'s':''} atrasada${atras.length>1?'s':''}</b><small class="mut">Sem estresse: reagende e siga em frente.</small></div><button class="btn p" id="cr-rea" type="button">Reagendar tudo</button></div>${atras.slice(0,4).map(t=>crLinha(t,h)).join('')}${atras.length>4?`<p class="mut" style="margin:8px 0 0;font-size:.85rem">e mais ${atras.length-4} atrasadas, que também serão reagendadas.</p>`:''}</div>`:'';
+  // abas
+  const tabs=`<div class="cr-tabs">${[['agenda','🗓️ Agenda'],['mes','📆 Mês'],['disc','📊 Por disciplina']].map(([k,t])=>`<button class="chip${CRV===k?' on':''}" data-v="${k}" type="button">${t}</button>`).join('')}</div>`;
+  let corpo='';
+  const stDia=k=>{const L=(por[k]||[]).filter(t=>!crProva(t));if(!L.length)return{n:0,o:0,s:''};const o=L.filter(t=>t.concluida).length;return{n:L.length,o,s:o===L.length?'ok':k<h?'late':o?'part':'pend'}};
+  if(CRV==='agenda'){
+    const sel=crD(CRSel),seg=crSeg(sel),nome=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
+    const strip=[...Array(7)].map((_,i)=>{const d=new Date(seg);d.setDate(seg.getDate()+i);const k=crI(d),s=stDia(k),pv=(por[k]||[]).some(crProva);
+      return `<button class="cr-dp ${s.s}${k===CRSel?' sel':''}${k===h?' hj':''}" data-d="${k}" type="button"><small>${nome[i]}</small><b>${d.getDate()}</b><span>${pv?'🎯':s.n?`${s.o}/${s.n}`:'·'}</span></button>`}).join('');
+    const L=(por[CRSel]||[]),Lr=L.filter(t=>!crProva(t)),ok=Lr.filter(t=>t.concluida).length;
+    const tit0=sel.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}),tit=tit0[0].toUpperCase()+tit0.slice(1);
+    corpo=`<div class="card"><div class="cr-nav"><button class="chip" data-w="-1" type="button" aria-label="Semana anterior">‹</button><b>${crDM(seg)} a ${crDM(new Date(seg.getTime()+6*864e5))}</b><button class="chip" data-w="1" type="button" aria-label="Próxima semana">›</button><button class="chip" data-d="${h}" type="button">Hoje</button></div><div class="cr-strip">${strip}</div>
+    <div class="cr-dh"><h3 style="margin:0">${tit}${CRSel===h?' <span class="cr-hj">HOJE</span>':''}</h3>${Lr.length?`<span class="mut">${ok}/${Lr.length} feitas</span>`:''}</div>${Lr.length?`<div class="bar" style="margin:8px 0 12px"><i style="width:${Math.round(ok/Lr.length*100)}%"></i></div>`:''}
+    ${L.length?L.map(t=>crLinha(t,h)).join(''):`<div class="cr-free"><p class="mut" style="margin:0 0 10px">Dia livre. Que tal treinar algumas questões?</p><button class="btn" id="cr-q" type="button">📚 Ir para o Banco de Questões</button></div>`}
+    <button class="cr-add" id="cr-add" type="button">➕ Adicionar tarefa neste dia</button></div>`;
+  }else if(CRV==='mes'){
+    const base=CRMes||crD(CRSel);const m0=new Date(base.getFullYear(),base.getMonth(),1);const ini=crSeg(m0);
+    const cel=[];for(let i=0;i<42;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);if(i>=35&&d.getMonth()!==m0.getMonth())break;const k=crI(d),s=stDia(k),pv=(por[k]||[]).some(crProva);
+      cel.push(`<button class="cr-mc ${s.s}${d.getMonth()!==m0.getMonth()?' fora':''}${k===h?' hj':''}${k===CRSel?' sel':''}" data-d="${k}" data-go="1" type="button"><b>${d.getDate()}</b>${pv?'<em>🎯</em>':s.n?`<span><i style="width:${Math.round(s.o/s.n*100)}%"></i></span><small>${s.o}/${s.n}</small>`:''}</button>`)}
+    corpo=`<div class="card"><div class="cr-nav"><button class="chip" data-mm="-1" type="button" aria-label="Mês anterior">‹</button><b>${(s=>s[0].toUpperCase()+s.slice(1))(m0.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</b><button class="chip" data-mm="1" type="button" aria-label="Próximo mês">›</button><button class="chip" data-mm="0" type="button">Hoje</button></div>
+    <div class="cr-mg">${['SEG','TER','QUA','QUI','SEX','SÁB','DOM'].map(n=>`<small>${n}</small>`).join('')}${cel.join('')}</div>
+    <div class="cr-lg"><span><i class="ok"></i>em dia</span><span><i class="part"></i>parcial</span><span><i class="late"></i>atrasado</span><span><i class="pend"></i>a fazer</span></div></div>`;
+  }else{
+    const g={};real.forEach(t=>{const n=t.disciplina||'Outras tarefas';(g[n]=g[n]||{n,t:0,o:0}).t++;if(t.concluida)g[n].o++});
+    const A=Object.values(g).sort((a,b)=>(b.t-b.o)-(a.t-a.o));
+    corpo=`<div class="card"><h3 style="margin:0 0 12px">Progresso por disciplina</h3>${A.map(x=>{const p=Math.round(x.o/x.t*100);return `<div class="cr-dsr"><div><b>${esc(x.n)}</b><small class="mut">${x.o} de ${x.t} · faltam ${x.t-x.o}</small></div><div class="bar"><i style="width:${p}%"></i></div><em>${p}%</em></div>`}).join('')||'<p class="mut">Sem tarefas.</p>'}</div>`;
   }
-  b.innerHTML=html;
+  b.innerHTML=hero+atr+tabs+corpo;
 }
+function crToast(m){let t=document.getElementById('cr-ts');if(!t){t=document.createElement('div');t.id='cr-ts';t.className='cr-ts';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+async function crReagendar(){
+  const h=hoje(),C=CONCS[CONC]||{},lim=C.dataProva?crD(C.dataProva):null;
+  const L=CR.filter(t=>!crProva(t)&&!t.concluida&&t.data<h).sort((a,b)=>a.data.localeCompare(b.data));if(!L.length)return;
+  const por=L.length<=4?L.length:3,up=[];
+  L.forEach((t,i)=>{const d=crD(h);d.setDate(d.getDate()+Math.floor(i/por));if(lim&&d>=lim){d.setTime(lim.getTime());d.setDate(d.getDate()-1)}up.push([t,crI(d)])});
+  up.forEach(([t,k])=>t.data=k);CR.sort((a,b)=>a.data.localeCompare(b.data));crDesenha();
+  await Promise.all(up.map(([t,k])=>sb.from('cronograma').update({data:k}).eq('id',t.id)));
+  crToast('✅ '+L.length+' tarefa'+(L.length>1?'s reagendadas':' reagendada'))}
 $('#cbox').addEventListener('click',async ev=>{
-  const bt=ev.target.closest('button[data-a]');if(!bt)return;
-  const el=bt.closest('.ck'),id=+el.dataset.id,t=CR.find(x=>x.id===id);if(!t)return;
+  const q=id=>ev.target.closest(id);
+  if(q('#cr-rea'))return crReagendar();
+  if(q('#cr-q'))return ver('q');
+  if(q('#cr-add')){const dt=$('#cbox').closest('section').querySelector('details');if(dt)dt.open=true;$('#cd').value=CRSel;window.scrollTo({top:0,behavior:'smooth'});$('#ct').focus();return}
+  const v=q('[data-v]');if(v&&v.closest('.cr-tabs')){CRV=v.dataset.v;crDesenha();return}
+  const w=q('[data-w]');if(w){const d=crD(CRSel);d.setDate(d.getDate()+7*+w.dataset.w);CRSel=crI(d);crDesenha();return}
+  const mm=q('[data-mm]');if(mm){const n=+mm.dataset.mm,b=CRMes||crD(CRSel);CRMes=n===0?crD(hoje()):new Date(b.getFullYear(),b.getMonth()+n,1);if(n===0)CRSel=hoje();crDesenha();return}
+  const dd=q('[data-d]');if(dd){CRSel=dd.dataset.d;CRMes=null;if(dd.dataset.go)CRV='agenda';crDesenha();return}
+  const bt=q('button[data-a]');if(!bt)return;
+  const el=bt.closest('.cr-t'),id=+el.dataset.id,t=CR.find(x=>x.id===id);if(!t)return;
   const a=bt.dataset.a;
-  if(a==='ab'){crAb[id]=!crAb[id];crDesenha();return}
-  if(a==='ok'){t.concluida=!t.concluida;crDesenha();await sb.from('cronograma').update({concluida:t.concluida}).eq('id',id);return}
+  if(a==='mo'){crAb[id]=!crAb[id];crDesenha();return}
+  if(a==='go'){crAbrir(t);return}
+  if(a==='ok'){t.concluida=!t.concluida;const L=(CR.filter(x=>x.data===t.data&&!crProva(x)));const fim=t.concluida&&L.length&&L.every(x=>x.concluida);crDesenha();if(fim)crToast('🎉 Dia concluído! Bom trabalho.');await sb.from('cronograma').update({concluida:t.concluida}).eq('id',id);return}
+  if(a==='amanha'){const d=crD(t.data<hoje()?hoje():t.data);d.setDate(d.getDate()+1);t.data=crI(d);crAb[id]=false;CR.sort((x,y)=>x.data.localeCompare(y.data));crDesenha();crToast('➡ Movida para '+crDM(d));await sb.from('cronograma').update({data:t.data}).eq('id',id);return}
   if(a==='del'){if(!confirm('Apagar esta tarefa?'))return;CR=CR.filter(x=>x.id!==id);crDesenha();await sb.from('cronograma').delete().eq('id',id)}
 });
 $('#cadd').onclick=async()=>{
   const t=$('#ct').value.trim(),d=$('#cd').value;if(!t||!d)return;
   await sb.from('cronograma').insert({titulo:t,disciplina:$('#cdis').value.trim()||null,data:d,concurso:CONC});
-  $('#ct').value=$('#cdis').value='';cron();
+  $('#ct').value=$('#cdis').value='';CRSel=d;cron();
 };
-
 
 
 /* ---------- gerador de cronograma por tempo disponível ---------- */
