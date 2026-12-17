@@ -877,7 +877,7 @@ const C=()=>CONCS[CONC],ED=()=>C().edital;
 const HD=()=>CONCS[CONC]&&CONCS[CONC].herda;
 function qconc(q,fk){const h=HD();
   if(!h)return fk?q.eq(fk+'.concurso',CONC):q.eq('concurso',CONC);
-  const ex=`concurso.eq.${CONC},and(concurso.eq.${h.de},disciplina.in.(${h.disc.map(d=>'"'+d+'"').join(',')}))`;
+  const ex=`concurso.eq.${CONC},and(concurso.eq.${h.de},or(disciplina.in.(${h.disc.map(d=>'"'+d+'"').join(',')}),disciplina.like.Informática*))`;
   return fk?q.or(ex,{foreignTable:fk}):q.or(ex)}
 async function fcPend(h){const a=await sb.rpc('flashcards_pendentes',{p_concurso:CONC,p_hoje:h});const hd=HD();if(!hd)return a;
   const b=await sb.rpc('flashcards_pendentes',{p_concurso:hd.de,p_hoje:h});return {data:(a.data||0)+(b.data||0),error:a.error||b.error}}
