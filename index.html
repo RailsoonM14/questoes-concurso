@@ -213,6 +213,12 @@ details.card summary{cursor:pointer;font-weight:700}
 .edr small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}
 .edr .n{color:var(--mut);font-weight:700;margin-right:6px}
 /* cronograma semanal */
+.gen label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--mut)}
+.gen .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:12px 0}
+.gen input[type=number],.gen input[type=date]{width:100%;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+.gen .res{margin-top:12px;padding:12px;border-radius:12px;background:var(--acl);color:var(--ac);font-size:.9rem;line-height:1.5}
+@media(max-width:600px){.gen .dias{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 .wk{margin-bottom:22px}
 .wkh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 18px;border-radius:18px 18px 0 0;color:#fff;background:linear-gradient(120deg,#1b4631,#2e6b48 55%,#3f8a5f)}
 .wkh b{flex:1;font-size:1.05rem}
@@ -388,6 +394,7 @@ header .ghost{white-space:nowrap}
       <summary>➕ Nova tarefa</summary>
       <div class="row" style="margin-top:12px"><input id="ct" placeholder="Tarefa (ex.: estudar densidade)"><input id="cdis" placeholder="Disciplina (opcional)"><input id="cd" type="date" aria-label="Data"><button class="btn p" id="cadd">Adicionar</button></div>
     </details>
+    <div id="cgen"></div>
     <div id="cbox"></div>
   </section>
 </main>
@@ -931,6 +938,7 @@ $('#cd').value=hoje();
 let CR=[],crAb={};
 const crTent={};
 async function cron(){
+  crPainel();
   const {data,error}=await sb.from('cronograma').select('*').eq('concurso',CONC).order('data').limit(1000);
   if(error)return $('#cbox').innerHTML='<p class="mut">Erro: '+esc(error.message)+'</p>';
   CR=data||[];
@@ -948,7 +956,7 @@ function crChip(t){
 }
 function crDesenha(){
   const b=$('#cbox');
-  if(!CR.length)return b.innerHTML='<p class="mut">Nenhuma tarefa ainda. Adicione a primeira acima ou importe o cronograma no Supabase.</p>';
+  if(!CR.length)return b.innerHTML='<p class="mut">Nenhuma tarefa ainda. Use "Montar meu cronograma" acima, adicione uma tarefa ou importe o cronograma no Supabase.</p>';
   const h=hoje(),por={};CR.forEach(t=>(por[t.data]=por[t.data]||[]).push(t));
   const dt=s=>new Date(s+'T12:00'),iso=d=>d.toLocaleDateString('sv-SE'),dm=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
   const ini=dt(CR[0].data);ini.setDate(ini.getDate()-(ini.getDay()+6)%7);
@@ -976,6 +984,81 @@ $('#cadd').onclick=async()=>{
   $('#ct').value=$('#cdis').value='';cron();
 };
 
+
+
+/* ---------- gerador de cronograma por tempo disponível ---------- */
+const GEN_ESP=['Educação Especial','LDB','Estatuto da Pessoa com Deficiência (LBI)','Educação Inclusiva'];
+const GEN_DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const genKey=()=>'cronogen|'+CONC;
+function crPainel(){
+  const box=$('#cgen'),C=CONCS[CONC]||{},R=RES[CONC]||{};
+  if(!C.dataProva||!Object.keys(R).length){box.innerHTML='';return}
+  let sv={};try{sv=JSON.parse(localStorage.getItem(genKey())||'{}')}catch(e){}
+  const min=sv.min||[60,60,60,60,60,120,120],ini=sv.ini&&sv.ini>=hoje()?sv.ini:hoje();
+  box.innerHTML=`<details class="card gen" style="margin-bottom:16px"><summary>🪄 Montar meu cronograma pelo tempo que tenho</summary>
+  <p class="mut" style="margin:10px 0 0">Informe quantos <b>minutos</b> você consegue estudar em cada dia da semana (0 = não estudo). O sistema distribui os resumos, as fixações, as revisões e os simulados até a prova (${new Date(C.dataProva+'T12:00').toLocaleDateString('pt-BR')}), priorizando os Conhecimentos Específicos, que valem peso 2.</p>
+  <div class="dias">${GEN_DIAS.map((d,i)=>`<label>${d}<input type="number" min="0" max="600" step="5" id="gm${i}" value="${min[i]}"></label>`).join('')}</div>
+  <div class="row"><label style="max-width:200px">Começar em<input type="date" id="gini" value="${ini}" min="${hoje()}"></label><button class="btn p" id="ggo" type="button">Gerar cronograma</button></div>
+  <div id="gres"></div></details>`;
+  $('#ggo').onclick=crGerar;
+}
+async function crGerar(){
+  const C=CONCS[CONC],R=RES[CONC]||{},res=$('#gres');
+  const min=GEN_DIAS.map((_,i)=>Math.max(0,Math.min(600,+$('#gm'+i).value||0))),ini=$('#gini').value||hoje();
+  try{localStorage.setItem(genKey(),JSON.stringify({min,ini}))}catch(e){}
+  const D=s=>new Date(s+'T12:00'),iso=d=>d.toLocaleDateString('sv-SE'),dow=d=>(d.getDay()+6)%7;
+  const prova=D(C.dataProva),start=D(ini);
+  if(start>=prova)return res.innerHTML='<div class="res">A data de início precisa ser anterior à prova.</div>';
+  if(!min.some(x=>x>0))return res.innerHTML='<div class="res">Informe tempo em pelo menos um dia da semana.</div>';
+  const dias=[];for(let d=new Date(start);d<prova;d.setDate(d.getDate()+1))dias.push({d:new Date(d),k:iso(d),b:min[dow(d)],t:[]});
+  const total=dias.length,revN=total>=28?7:total>=14?4:Math.min(2,total-1);
+  const rev=dias.slice(total-revN),estD=dias.slice(0,total-revN);
+  const feitos=new Set(CR.filter(x=>x.concluida).map(x=>x.titulo));
+  const disc=Object.keys(R),peso=n=>GEN_ESP.includes(n)?2:1;
+  const fila={};disc.forEach(n=>fila[n]=R[n].map(x=>({n,x})));
+  const ord=[],cont={};disc.forEach(n=>cont[n]=0);const tot=n=>R[n].length;
+  while(disc.some(n=>cont[n]<tot(n))){
+    const n=disc.filter(n=>cont[n]<tot(n)).sort((a,b)=>cont[a]/tot(a)/peso(a)-cont[b]/tot(b)/peso(b))[0];
+    ord.push(fila[n][cont[n]++]);
+  }
+  const T=[];ord.forEach(({n,x})=>{
+    const a='🪄 Ler: '+x.t,b='🪄 Fixar (15 questões): '+x.t;
+    if(!feitos.has(a))T.push({id:a,disc:n,titulo:a,m:25,dep:null});
+    if(!feitos.has(b))T.push({id:b,disc:n,titulo:b,m:15,dep:feitos.has(a)?null:a});
+  });
+  const colocados=new Set(),pend=[...T];let dispTot=0,usadoTot=0;
+  estD.forEach(dy=>{
+    let r=dy.b;dispTot+=dy.b;
+    while(r>=15){
+      let ix=-1;for(let i=0;i<Math.min(pend.length,8);i++){const t=pend[i];if(t.m<=r&&(!t.dep||colocados.has(t.dep))){ix=i;break}}
+      if(ix<0)break;
+      const t=pend.splice(ix,1)[0];colocados.add(t.id);dy.t.push(t);r-=t.m;usadoTot+=t.m;
+    }
+  });
+  // sobra de tempo: prática no banco de questões e flashcards
+  const pr=[];disc.forEach(n=>{for(let k=0;k<peso(n);k++)pr.push(n)});let pi=0,praticaMin=0;
+  estD.forEach(dy=>{let r=dy.b-dy.t.reduce((a,t)=>a+t.m,0);while(r>=15){const m=Math.min(r,30),n=pr[pi++%pr.length];dy.t.push({disc:n,titulo:'🪄 Prática: resolver questões e flashcards de '+n,m});r-=m;praticaMin+=m}});
+  // revisão final
+  const mapa=Object.fromEntries(Object.entries(R).map(([n])=>[n,1])),dl=disc.slice().sort((a,b)=>peso(b)-peso(a));
+  rev.forEach((dy,i)=>{
+    const last=i===rev.length-1,sim=i===rev.length-3&&revN>=4;
+    if(dy.b<15)return;
+    if(last){dy.t.push({disc:'',titulo:'🪄 Véspera: revisar só os flashcards e descansar bem',m:Math.min(dy.b,30)});return}
+    if(sim){dy.t.push({disc:'',titulo:'🪄 Simulado completo (cronometrado) e revisão dos erros',m:dy.b});return}
+    const n=dl[i%dl.length];dy.t.push({disc:n,titulo:'🪄 Revisão: refazer erros e flashcards de '+n,m:dy.b});
+  });
+  const linhas=[];dias.forEach(dy=>dy.t.forEach(t=>linhas.push({titulo:t.titulo,disciplina:t.disc||null,data:dy.k,concurso:CONC})));
+  linhas.push({titulo:'Dia da prova',disciplina:null,data:C.dataProva,concurso:CONC});
+  res.innerHTML='<div class="res">Montando…</div>';
+  try{
+    await sb.from('cronograma').delete().eq('concurso',CONC).like('titulo','🪄%').eq('concluida',false);
+    for(let i=0;i<linhas.length;i+=150){const {error}=await sb.from('cronograma').insert(linhas.slice(i,i+150));if(error)throw error}
+  }catch(e){return res.innerHTML='<div class="res">Não consegui salvar o cronograma: '+esc(e.message||String(e))+'</div>'}
+  const h=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'),falta=pend.length;
+  const faltaMin=pend.reduce((a,t)=>a+t.m,0),dis={};pend.forEach(t=>dis[t.disc]=(dis[t.disc]||0)+1);
+  res.innerHTML=`<div class="res"><b>Cronograma criado.</b> De ${D(ini).toLocaleDateString('pt-BR')} até a prova: ${dias.length} dias, ${h(dispTot)} disponíveis para estudo novo, ${h(usadoTot)} usadas nos resumos e fixações, ${h(praticaMin)} em prática de questões e flashcards, e os últimos ${revN} dias reservados para revisão e simulado.`+(falta?`<br><b>Atenção:</b> não coube todo o conteúdo: faltam cerca de ${h(faltaMin)} (${Object.entries(dis).map(([n,c])=>c+' tarefas de '+n).join(', ')}). Os Conhecimentos Específicos foram priorizados. Para cobrir tudo, aumente seus minutos por dia ou comece antes.`:'<br>Todo o conteúdo cabe no tempo informado.')+`<br>Para refazer, ajuste os minutos e gere de novo: as tarefas pendentes geradas antes são substituídas e as já concluídas são mantidas.</div>`;
+  const msg=res.innerHTML;await cron();const dt=document.querySelector('#cgen details');if(dt)dt.open=true;$('#gres').innerHTML=msg;
+}
 
 /* ---------- administração ---------- */
 const fmtH=s=>{s=+s||0;const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+'h'+String(m).padStart(2,'0'):m+'min'};
