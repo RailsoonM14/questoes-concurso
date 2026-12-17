@@ -499,6 +499,10 @@ h4.ad2-h small{font-weight:400}
 .cr-vz{text-align:center;padding:28px 20px}
 .cr-ts{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#1b4631;color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:400}.cr-ts.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.cr-t{grid-template-columns:auto 1fr auto}.cr-go{grid-column:2/3;justify-self:start}.cr-mo{grid-row:1;grid-column:3}.cr-mc{min-height:54px}.cr-mc small{display:none}.cr-dsr{grid-template-columns:1fr 70px 40px}}
+.cr-tb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cr-tg{padding:7px 14px;font-size:.86rem;font-weight:600}.cr-tg:hover{background:var(--acl)}
+.cr-pn{margin-bottom:14px;animation:crpn .18s ease}.cr-pt{display:block;font-size:.95rem}
+@keyframes crpn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -626,10 +630,11 @@ h4.ad2-h small{font-weight:400}
   <section id="v-c" hidden>
     <h2 class="hi">📅 Cronograma</h2>
     <p class="mut" style="margin:-8px 0 14px">Seu plano até a prova: marque as tarefas, abra o conteúdo com um toque e reagende o que atrasar.</p>
-    <details class="card" style="margin-bottom:16px">
-      <summary>➕ Nova tarefa</summary>
-      <div class="row" style="margin-top:12px"><input id="ct" placeholder="Tarefa (ex.: estudar densidade)"><input id="cdis" placeholder="Disciplina (opcional)"><input id="cd" type="date" aria-label="Data"><button class="btn p" id="cadd">Adicionar</button></div>
-    </details>
+    <div class="cr-tb"><button class="chip cr-tg" type="button" data-pn="nt" aria-expanded="false">➕ Nova tarefa</button><button class="chip cr-tg" type="button" data-pn="gn" id="cr-tg-gn" aria-expanded="false">🪄 Montar cronograma</button></div>
+    <div class="card cr-pn" id="cr-pn-nt" hidden>
+      <b class="cr-pt">Nova tarefa</b>
+      <div class="row" style="margin-top:10px"><input id="ct" placeholder="Tarefa (ex.: estudar densidade)"><input id="cdis" placeholder="Disciplina (opcional)"><input id="cd" type="date" aria-label="Data"><button class="btn p" id="cadd">Adicionar</button></div>
+    </div>
     <div id="cgen"></div>
     <div id="cbox"></div>
   </section>
@@ -1346,7 +1351,7 @@ $('#cbox').addEventListener('click',async ev=>{
   const q=id=>ev.target.closest(id);
   if(q('#cr-rea'))return crReagendar();
   if(q('#cr-q'))return ver('q');
-  if(q('#cr-add')){const dt=$('#cbox').closest('section').querySelector('details');if(dt)dt.open=true;$('#cd').value=CRSel;window.scrollTo({top:0,behavior:'smooth'});$('#ct').focus();return}
+  if(q('#cr-add')){crPanel('nt',true);$('#cd').value=CRSel;window.scrollTo({top:0,behavior:'smooth'});$('#ct').focus();return}
   const v=q('[data-v]');if(v&&v.closest('.cr-tabs')){CRV=v.dataset.v;crDesenha();return}
   const w=q('[data-w]');if(w){const d=crD(CRSel);d.setDate(d.getDate()+7*+w.dataset.w);CRSel=crI(d);crDesenha();return}
   const mm=q('[data-mm]');if(mm){const n=+mm.dataset.mm,b=CRMes||crD(CRSel);CRMes=n===0?crD(hoje()):new Date(b.getFullYear(),b.getMonth()+n,1);if(n===0)CRSel=hoje();crDesenha();return}
@@ -1371,16 +1376,22 @@ $('#cadd').onclick=async()=>{
 const GEN_ESP=['Educação Especial','LDB','Estatuto da Pessoa com Deficiência (LBI)','Educação Inclusiva'];
 const GEN_DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const genKey=()=>'cronogen|'+CONC;
+let CRP='';
+function crPanel(k,forca){
+  CRP=(CRP===k&&!forca)?'':k;
+  ['nt','gn'].forEach(x=>{const p=document.getElementById('cr-pn-'+x),b=document.querySelector('.cr-tg[data-pn="'+x+'"]');if(p)p.hidden=CRP!==x;if(b){b.classList.toggle('on',CRP===x);b.setAttribute('aria-expanded',CRP===x)}})}
+document.querySelector('.cr-tb').addEventListener('click',e=>{const b=e.target.closest('.cr-tg');if(b)crPanel(b.dataset.pn)});
 function crPainel(){
-  const box=$('#cgen'),C=CONCS[CONC]||{},R=RES[CONC]||{};
-  if(!C.dataProva||!Object.keys(R).length){box.innerHTML='';return}
+  const box=$('#cgen'),C=CONCS[CONC]||{},R=RES[CONC]||{};$('#cr-tg-gn').hidden=true;
+  if(!C.dataProva||!Object.keys(R).length){box.innerHTML='';if(CRP==='gn')CRP='';return}
+  $('#cr-tg-gn').hidden=false;
   let sv={};try{sv=JSON.parse(localStorage.getItem(genKey())||'{}')}catch(e){}
   const min=sv.min||[60,60,60,60,60,120,120],ini=sv.ini&&sv.ini>=hoje()?sv.ini:hoje();
-  box.innerHTML=`<details class="card gen" style="margin-bottom:16px"><summary>🪄 Montar meu cronograma pelo tempo que tenho</summary>
+  box.innerHTML=`<div class="card gen cr-pn" id="cr-pn-gn"${CRP==='gn'?'':' hidden'}><b class="cr-pt">🪄 Montar meu cronograma pelo tempo que tenho</b>
   <p class="mut" style="margin:10px 0 0">Informe quantos <b>minutos</b> você consegue estudar em cada dia da semana (0 = não estudo). O sistema distribui os resumos, as fixações, as revisões e os simulados até a prova (${new Date(C.dataProva+'T12:00').toLocaleDateString('pt-BR')}), priorizando os Conhecimentos Específicos, que valem peso 2.</p>
   <div class="dias">${GEN_DIAS.map((d,i)=>`<label>${d}<input type="number" min="0" max="600" step="5" id="gm${i}" value="${min[i]}"></label>`).join('')}</div>
   <div class="row"><label style="max-width:200px">Começar em<input type="date" id="gini" value="${ini}" min="${hoje()}"></label><button class="btn p" id="ggo" type="button">Gerar cronograma</button></div>
-  <div id="gres"></div></details>`;
+  <div id="gres"></div></div>`;
   $('#ggo').onclick=crGerar;
 }
 async function crGerar(){
@@ -1438,7 +1449,7 @@ async function crGerar(){
   const h=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'),falta=pend.length;
   const faltaMin=pend.reduce((a,t)=>a+t.m,0),dis={};pend.forEach(t=>dis[t.disc]=(dis[t.disc]||0)+1);
   res.innerHTML=`<div class="res"><b>Cronograma criado.</b> De ${D(ini).toLocaleDateString('pt-BR')} até a prova: ${dias.length} dias, ${h(dispTot)} disponíveis para estudo novo, ${h(usadoTot)} usadas nos resumos e fixações, ${h(praticaMin)} em prática de questões e flashcards, e os últimos ${revN} dias reservados para revisão e simulado.`+(falta?`<br><b>Atenção:</b> não coube todo o conteúdo: faltam cerca de ${h(faltaMin)} (${Object.entries(dis).map(([n,c])=>c+' tarefas de '+n).join(', ')}). Os Conhecimentos Específicos foram priorizados. Para cobrir tudo, aumente seus minutos por dia ou comece antes.`:'<br>Todo o conteúdo cabe no tempo informado.')+`<br>Para refazer, ajuste os minutos e gere de novo: as tarefas pendentes geradas antes são substituídas e as já concluídas são mantidas.</div>`;
-  const msg=res.innerHTML;await cron();const dt=document.querySelector('#cgen details');if(dt)dt.open=true;$('#gres').innerHTML=msg;
+  const msg=res.innerHTML;await cron();crPanel('gn');$('#gres').innerHTML=msg;
 }
 
 /* ---------- administração ---------- */
