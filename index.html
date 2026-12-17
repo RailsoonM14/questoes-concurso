@@ -1090,7 +1090,7 @@ function simResultado(r){
   const cmp=r.media_turma!==null&&r.media_turma!==undefined&&r.participantes>=3?`<span class="cr-p">👥 média da turma <b>${Math.round(r.media_turma)}%</b></span>`:'';
   const per=r.percentil!==null&&r.percentil!==undefined?`<span class="cr-p">🏅 acima de <b>${r.percentil}%</b> dos alunos</span>`:'';
   const fraca=D.find(x=>x.p<70);
-  b.innerHTML=`<div class="smw"><div class="card sm-rh"><div class="sm-rw">${sRing(pct,150,tom)}<div><b>${(+r.nota).toLocaleString('pt-BR')}%</b><small>de acertos</small></div></div>
+  b.innerHTML=`<div class="smw"><div class="card sm-rh"><div class="sm-rw">${sRing(pct,150,tom)}<div><b>${(+r.nota).toLocaleString('pt-BR')}%</b><small>${Q.some(q=>(+q.peso||1)>1)?'nota ponderada pelos pesos · '+((+r.nota)/10).toLocaleString('pt-BR',{maximumFractionDigits:2})+' de 10':'de acertos'}</small></div></div>
    <div class="sm-ri"><h3 style="margin:0">${esc(r.titulo)}</h3><p style="margin:6px 0 10px;font-weight:600">${msg}</p><div class="cr-pills"><span class="cr-p ok">✅ <b>${ac}</b> certas</span><span class="cr-p late">❌ <b>${er}</b> erradas</span><span class="cr-p">⚪ <b>${br}</b> em branco</span><span class="cr-p">⏱️ <b>${sMM(r.segundos||0)}</b> de ${r.duracao_min} min</span>${cmp}${per}</div></div></div>
    <div class="card"><h3 style="margin:0 0 10px">Desempenho por disciplina</h3>${D.map(x=>`<div class="cr-dsr"><div><b>${esc(x.n)}</b><small class="mut">${x.a} de ${x.t}</small></div><div class="bar"><i style="width:${x.p}%;background:${sTom(x.p)}"></i></div><em style="color:${sTom(x.p)}">${x.p}%</em></div>`).join('')}${fraca?`<p class="mut" style="margin:12px 0 0">🎯 Foque em <b style="color:var(--tx)">${esc(fraca.n)}</b>: foi onde você mais perdeu pontos.</p>`:''}</div>
    <div class="card"><div class="sm-fh"><h3 style="margin:0">Correção comentada</h3><div class="sm-fc">${[['todas','Todas',Q.length],['errada','Erradas',er],['branco','Em branco',br],['certa','Certas',ac]].map(([k,t,n])=>`<button class="chip${k==='todas'?' on':''}" data-f="${k}" type="button">${t}<small>${n}</small></button>`).join('')}</div></div><div id="sm-rv"></div></div>
@@ -1707,7 +1707,7 @@ function simValida(rows){
     if(!alt||typeof alt!=='object'||Object.keys(alt).length<2){erros.push('Linha '+r._l+': informe pelo menos 2 alternativas.');return}
     const g=(r.gabarito||'').trim().toUpperCase();
     if(!alt[g]){erros.push('Linha '+r._l+': o gabarito "'+(r.gabarito||'')+'" não existe entre as alternativas.');return}
-    ok.push({disciplina:r.disciplina||null,assunto:r.assunto||null,enunciado:r.enunciado,alternativas:alt,gabarito:g,comentario:r.comentario||null})});
+    ok.push({disciplina:r.disciplina||null,assunto:r.assunto||null,enunciado:r.enunciado,alternativas:alt,gabarito:g,comentario:r.comentario||null,peso:Math.min(10,Math.max(1,parseInt(r.peso)||1))})});
   return{ok,erros}}
 function simTelaAdmin(){
   const b=$('#abox');
