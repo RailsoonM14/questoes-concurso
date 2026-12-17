@@ -336,7 +336,7 @@ header h1.brand .bw small{display:block;font-weight:500;font-size:.88rem;letter-
 .fxq{font:1.12rem/1.6 var(--ser);margin:0 0 16px}.fxb{display:flex;gap:10px;flex-wrap:wrap}.fxb .btn{flex:1 1 140px;font-size:1.02rem}.fxb .btn:disabled{cursor:default;opacity:.9}.fxb .fxc{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.fxb .fxe{background:var(--erbg);border-color:var(--er);color:var(--er)}.fxfb{margin-top:14px;padding:12px 14px;border-radius:10px;line-height:1.55}.fxok{background:var(--okbg);color:var(--ok)}.fxno{background:var(--erbg);color:var(--er)}
 .ad2-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .ad2-act{display:flex;gap:8px;flex-wrap:wrap}.ad2-act .chip{padding:8px 14px;font-size:.88rem}
-.ad2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-bottom:14px}
+.ad2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:14px}
 .ad2-k{position:relative;overflow:hidden;background:var(--card);border-radius:16px;padding:16px 16px 14px;box-shadow:var(--sh);border:1px solid var(--bd);display:flex;flex-direction:column;gap:2px;transition:transform .2s}
 .ad2-k:hover{transform:translateY(-2px)}
 .ad2-k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc)}
@@ -412,6 +412,10 @@ h4.ad2-h small{font-weight:400}
 .ad2-li small{display:block;color:var(--mut);font-size:.76rem}
 @media(max-width:860px){.ad2-row{grid-template-columns:1fr}.ad2-tool{grid-template-columns:1fr}.ad2-list{grid-template-columns:1fr}}
 @media(max-width:420px){.ad2-mk{grid-template-columns:repeat(2,1fr)}.ad2-mt small{font-size:.64rem}}
+.ad2-cr{display:inline-block;margin-top:3px;font-size:.74rem;background:var(--acl);color:var(--ac);border-radius:999px;padding:1px 9px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad2-cur{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:.88rem}.ad2-cur .chip{padding:6px 12px;font-size:.82rem}
+#cur{margin:0 0 10px}
+#cur,#cur2{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;font:inherit;background:var(--card);color:var(--tx)}
 </style>
 </head>
 <body>
@@ -433,6 +437,7 @@ h4.ad2-h small{font-weight:400}
     <input id="em" type="email" placeholder="E-mail" autocomplete="username">
     <input id="pw" type="password" placeholder="Senha" autocomplete="current-password">
     <input id="pw2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden>
+    <select id="cur" hidden aria-label="Concurso que você vai estudar"></select>
     <button class="btn p" id="go" style="width:100%">Entrar</button>
     <p id="lerr" class="mut" style="color:var(--er)"></p>
     <p class="mut" style="text-align:center;margin:6px 0 0" id="lesq"><a href="#" id="lforg">Esqueci minha senha</a></p>
@@ -581,8 +586,9 @@ $('#lforg').onclick=async e=>{
   if(error){er.textContent='A recuperação automática ainda não está disponível. Peça ao administrador para redefinir sua senha.';return}
   er.style.color='var(--ok,green)';er.textContent='Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também o spam.';
 };
+const curOpts=()=>'<option value="" disabled selected>Qual concurso você vai estudar?</option>'+Object.keys(CONCS).map(k=>`<option value="${k}">${esc(CONCS[k].rotulo)}</option>`).join('')+'<option value="outro">Outro concurso / ainda não sei</option>';
 $('#lmod').onclick=e=>{
-  e.preventDefault();lNovo=!lNovo;$('#lesq').hidden=lNovo;
+  e.preventDefault();lNovo=!lNovo;$('#lesq').hidden=lNovo;if(!$('#cur').options.length)$('#cur').innerHTML=curOpts();$('#cur').hidden=!lNovo;
   $('#ltit').textContent=lNovo?'Criar conta':'Entrar';$('#go').textContent=lNovo?'Criar conta':'Entrar';
   $('#pw2').hidden=!lNovo;$('#pw').autocomplete=lNovo?'new-password':'current-password';
   $('#lmod').textContent=lNovo?'Já tenho conta. Entrar':'Não tem conta? Criar conta';
@@ -605,7 +611,9 @@ $('#go').onclick=async()=>{
   }
   if(pw.length<6){er.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
   if(pw!==$('#pw2').value){er.textContent='As senhas não conferem.';return}
-  const {data,error}=await sb.auth.signUp({email:em,password:pw});
+  const cur=$('#cur').value;if(!cur){er.textContent='Escolha o concurso que você vai estudar.';return}
+  try{if(CONCS[cur])localStorage.setItem('conc',cur)}catch(e){}
+  const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{curso:cur}}});
   if(error){er.textContent=/registered|already/i.test(error.message)?'Este e-mail já tem conta. Use "Entrar".':'Não foi possível criar a conta: '+error.message;return}
   if(data.session){location.reload();return}
   if(data.user&&data.user.identities&&!data.user.identities.length){er.textContent='Este e-mail já tem conta. Use "Entrar".';return}
@@ -621,6 +629,17 @@ async function entrar(){
   if(ADM)$('#nav-a').hidden=false;else{const fa=$('#fadd').closest('details');if(fa)fa.hidden=true}
   await estSync();
   await filtros();await tmCarregar();inicio();
+  if(!ADM)cursoAsk();
+}
+async function cursoAsk(){
+  let u;try{u=(await sb.auth.getUser()).data.user}catch(e){return}
+  if(!u||(u.user_metadata&&u.user_metadata.curso))return;
+  const d=document.createElement('div');d.className='ad2-pn on';d.style.zIndex=300;
+  d.innerHTML=`<div class="ad2-bk" style="opacity:1"></div><div class="card" style="position:relative;max-width:420px;margin:12vh auto 0;padding:22px"><h3 style="margin-top:0">Qual concurso você vai estudar?</h3><p class="mut">Assim o professor acompanha melhor a sua preparação. Você pode trocar de caderno quando quiser no menu do topo.</p><select id="cur2" style="width:100%;margin-bottom:12px">${curOpts()}</select><button class="btn p" id="cur2b" style="width:100%">Salvar</button><p id="cur2e" class="mut" style="color:var(--er);margin:8px 0 0"></p></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#cur2b').onclick=async()=>{const v=d.querySelector('#cur2').value;if(!v){d.querySelector('#cur2e').textContent='Escolha uma opção.';return}
+    const {error}=await sb.auth.updateUser({data:{curso:v}});if(error){d.querySelector('#cur2e').textContent='Não foi possível salvar: '+error.message;return}
+    d.remove();if(CONCS[v]&&v!==CONC){try{localStorage.setItem('conc',v)}catch(e){}location.reload()}}
 }
 
 
@@ -1217,7 +1236,8 @@ async function crGerar(){
 const fmtH=s=>{s=+s||0;const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+'h'+String(m).padStart(2,'0'):m+'min'};
 const fmtD=d=>d?new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}):'—';
 const diasAtras=d=>d?Math.floor((Date.now()-new Date(d))/864e5):null;
-let ADU=[],ADF='todos',ADO='recente',ADQ='';
+let ADU=[],ADF='todos',ADO='recente',ADQ='',ADC='';
+const adCurso=c=>c?(CONCS[c]?CONCS[c].rotulo:c==='outro'?'Outro concurso':c):'Não informado';
 const adIni=e=>(e||'?').split('@')[0].replace(/[^a-zA-Z0-9]/g,' ').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'?';
 const adCor=e=>{let h=0;for(const c of e||'')h=(h*31+c.charCodeAt(0))%360;return h};
 const adPct=(a,b)=>b?Math.round(a/b*100):null;
@@ -1251,6 +1271,8 @@ function adRender(){
   const rank=top.length?top.map((u,i)=>`<div class="ad2-rk" data-u="${u.user_id}" tabindex="0"><span class="ad2-md">${med[i]}</span><div><b>${esc(u.email.split('@')[0])}</b><div class="ad2-bar"><i style="width:${Math.round(u.respostas/mxT*100)}%"></i></div></div><em>${u.respostas}</em></div>`).join(''):'<p class="mut">Ninguém respondeu questões ainda.</p>';
   const risco=U.filter(u=>{const k=adSt(u).k;return k==='frio'||k==='inativo'||k==='nunca'});
   const alerta=risco.length?`<div class="ad2-al"><b>⚠️ ${risco.length} ${risco.length>1?'alunos precisam':'aluno precisa'} de atenção</b><span>sem estudar há mais de 7 dias ou sem nenhuma atividade:</span><div>${risco.slice(0,8).map(u=>`<button class="ad2-pill" data-u="${u.user_id}">${esc(u.email.split('@')[0])}</button>`).join('')}${risco.length>8?`<small class="mut"> e mais ${risco.length-8}</small>`:''}</div></div>`:'';
+  const temCur=U.some(u=>'curso' in u),CC={};U.forEach(u=>{const k=u.curso||'';CC[k]=(CC[k]||0)+1});
+  const cursoRow=temCur?`<div class="ad2-cur"><span class="mut">Curso desejado:</span><button class="chip${ADC===''?' on':''}" data-c="">Todos<small>${n}</small></button>${Object.keys(CC).sort((a,b)=>CC[b]-CC[a]).map(k=>`<button class="chip${ADC===(k||'_none')?' on':''}" data-c="${esc(k||'_none')}">${esc(adCurso(k))}<small>${CC[k]}</small></button>`).join('')}</div>`:'<div class="ad2-al" style="background:var(--acl);border-color:var(--bd)"><b>🎓 Curso desejado dos alunos</b><span>Rode o SQL <code>admin_curso.sql</code> no Supabase para ver aqui o curso que cada aluno escolheu no cadastro.</span></div>';
   const FIL=[['todos','Todos',n],['ativos','Ativos',ativos7],['atencao','Atenção',risco.length],['nunca','Nunca estudaram',cnt.nunca]];
   b.innerHTML=`<div class="ad2">
   <div class="ad2-hero"><div><h2 class="hi" style="margin:0">Administração</h2><p class="mut" style="margin:4px 0 0">Acompanhe o desempenho dos alunos · atualizado às ${hora}</p></div>
@@ -1259,12 +1281,14 @@ function adRender(){
   <div class="ad2-row"><div class="card"><h3 class="ad2-h">Engajamento</h3>${n?`<div class="ad2-seg">${barra}</div><ul class="ad2-lg">${leg}</ul>`:'<p class="mut">Sem alunos ainda.</p>'}</div>
   <div class="card"><h3 class="ad2-h">Mais ativos</h3>${rank}</div></div>
   ${alerta}
+  ${cursoRow}
   <div class="ad2-tool"><input id="ad2-q" type="search" placeholder="Buscar aluno por e-mail…" value="${esc(ADQ)}" aria-label="Buscar aluno"><div class="ad2-fl">${FIL.map(([k,t,c])=>`<button class="chip${ADF===k?' on':''}" data-f="${k}">${t}<small>${c}</small></button>`).join('')}</div>
    <select id="ad2-o" aria-label="Ordenar"><option value="recente">Atividade recente</option><option value="questoes">Mais questões</option><option value="acerto">Maior acerto</option><option value="menor">Menor acerto</option><option value="tempo">Mais tempo</option><option value="nome">Nome (A–Z)</option></select></div>
   <div class="ad2-list" id="ad2-l"></div></div>`;
   $('#ad2-o').value=ADO;
   adLista();adCount();
   b.querySelectorAll('[data-u]').forEach(el=>{el.onclick=()=>adminDet(el.dataset.u);el.onkeydown=e=>{if(e.key==='Enter')adminDet(el.dataset.u)}});
+  b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{ADC=el.dataset.c;b.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===el));adLista()});
   b.querySelectorAll('[data-f]').forEach(el=>el.onclick=()=>{ADF=el.dataset.f;b.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===el));adLista()});
   $('#ad2-q').oninput=e=>{ADQ=e.target.value;adLista()};$('#ad2-o').onchange=e=>{ADO=e.target.value;adLista()};
   $('#ad2-ref').onclick=()=>{$('#ad2-ref').textContent='↻ Atualizando…';admin()};
@@ -1274,6 +1298,7 @@ function adLista(){
     if(ADF==='ativos'&&!(k==='hoje'||k==='ativo'))return false;
     if(ADF==='atencao'&&!(k==='frio'||k==='inativo'||k==='nunca'))return false;
     if(ADF==='nunca'&&k!=='nunca')return false;
+    if(ADC&&(u.curso||'')!==(ADC==='_none'?'':ADC))return false;
     return !ADQ||u.email.toLowerCase().includes(ADQ.toLowerCase())});
   const pa=u=>adPct(u.acertos,u.respostas),ult=u=>u.ultima_atividade?new Date(u.ultima_atividade).getTime():0;
   const S={recente:(a,b)=>ult(b)-ult(a),questoes:(a,b)=>b.respostas-a.respostas,acerto:(a,b)=>(pa(b)??-1)-(pa(a)??-1),menor:(a,b)=>(pa(a)??101)-(pa(b)??101),tempo:(a,b)=>b.segundos-a.segundos,nome:(a,b)=>a.email.localeCompare(b.email)};
@@ -1281,14 +1306,14 @@ function adLista(){
   const el=$('#ad2-l');
   if(!L.length){el.innerHTML='<div class="card mut" style="text-align:center">Nenhum aluno encontrado com esse filtro.</div>';return}
   el.innerHTML=L.map(u=>{const st=adSt(u),p=pa(u),c=adPct(u.tarefas_feitas,u.tarefas),h=adCor(u.email);
-    return `<div class="ad2-u" data-u="${u.user_id}" tabindex="0" style="--st:${st.c}"><div class="ad2-top"><span class="ad2-av" style="background:hsl(${h} 45% 40%)">${adIni(u.email)}</span><div class="ad2-id"><b>${esc(u.email)}</b><small>entrou em ${fmtD(u.ultimo_acesso)}</small></div><span class="ad2-bd"><i></i>${st.t}</span></div>
+    return `<div class="ad2-u" data-u="${u.user_id}" tabindex="0" style="--st:${st.c}"><div class="ad2-top"><span class="ad2-av" style="background:hsl(${h} 45% 40%)">${adIni(u.email)}</span><div class="ad2-id"><b>${esc(u.email)}</b><small>entrou em ${fmtD(u.ultimo_acesso)}</small><span class="ad2-cr">🎓 ${esc(adCurso(u.curso))}</span></div><span class="ad2-bd"><i></i>${st.t}</span></div>
     <div class="ad2-mt"><div><b>${u.respostas}</b><small>questões</small></div><div><b style="color:${adTom(p)}">${p===null?'—':p+'%'}</b><small>acerto</small></div><div><b>${fmtH(u.segundos)}</b><small>tempo</small></div><div><b>${u.simulados}</b><small>simulados</small></div><div><b>${u.edital_estudado}</b><small>edital</small></div></div>
     <div class="ad2-pg"><span>Acerto</span><div class="ad2-bar"><i style="width:${p||0}%;background:${adTom(p)}"></i></div><span>Cronograma</span><div class="ad2-bar"><i style="width:${c||0}%;background:#3a7bd5"></i></div><em>${c===null?'—':c+'%'}</em></div></div>`}).join('');
   el.querySelectorAll('[data-u]').forEach(x=>{x.onclick=()=>adminDet(x.dataset.u);x.onkeydown=e=>{if(e.key==='Enter')adminDet(x.dataset.u)}})}
 function adCsv(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['E-mail','Último acesso','Última atividade','Questões','Acertos','Acerto %','Tempo (min)','Simulados','Edital estudado','Tarefas','Tarefas feitas']];
-  ADU.forEach(u=>rows.push([u.email,fmtD(u.ultimo_acesso),fmtD(u.ultima_atividade),u.respostas,u.acertos,adPct(u.acertos,u.respostas)??'',Math.round((u.segundos||0)/60),u.simulados,u.edital_estudado,u.tarefas,u.tarefas_feitas]));
+  const rows=[['E-mail','Curso desejado','Último acesso','Última atividade','Questões','Acertos','Acerto %','Tempo (min)','Simulados','Edital estudado','Tarefas','Tarefas feitas']];
+  ADU.forEach(u=>rows.push([u.email,adCurso(u.curso),fmtD(u.ultimo_acesso),fmtD(u.ultima_atividade),u.respostas,u.acertos,adPct(u.acertos,u.respostas)??'',Math.round((u.segundos||0)/60),u.simulados,u.edital_estudado,u.tarefas,u.tarefas_feitas]));
   const bl=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='alunos_r14.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function adFecha(){const p=document.getElementById('ad2-pn');if(p){p.classList.remove('on');setTimeout(()=>p.remove(),220)}document.removeEventListener('keydown',adEsc)}
@@ -1297,7 +1322,7 @@ async function adminDet(id){
   const u=ADU.find(x=>x.user_id===id)||{email:'',respostas:0,acertos:0,segundos:0,simulados:0};
   document.getElementById('ad2-pn')?.remove();
   const p=document.createElement('div');p.id='ad2-pn';p.className='ad2-pn';
-  p.innerHTML=`<div class="ad2-bk"></div><aside class="ad2-sd" role="dialog" aria-label="Detalhe do aluno"><div class="ad2-sh"><span class="ad2-av lg" style="background:hsl(${adCor(u.email)} 45% 40%)">${adIni(u.email)}</span><div style="min-width:0"><b class="ad2-em">${esc(u.email)}</b><div class="mut" style="font-size:.85rem">${adSt(u).t}</div></div><button class="ad2-x" aria-label="Fechar">✕</button></div><div class="ad2-sb"><p class="mut">Carregando…</p></div></aside>`;
+  p.innerHTML=`<div class="ad2-bk"></div><aside class="ad2-sd" role="dialog" aria-label="Detalhe do aluno"><div class="ad2-sh"><span class="ad2-av lg" style="background:hsl(${adCor(u.email)} 45% 40%)">${adIni(u.email)}</span><div style="min-width:0"><b class="ad2-em">${esc(u.email)}</b><div class="mut" style="font-size:.85rem">🎓 ${esc(adCurso(u.curso))} · ${adSt(u).t}</div></div><button class="ad2-x" aria-label="Fechar">✕</button></div><div class="ad2-sb"><p class="mut">Carregando…</p></div></aside>`;
   document.body.appendChild(p);requestAnimationFrame(()=>p.classList.add('on'));
   p.querySelector('.ad2-bk').onclick=adFecha;p.querySelector('.ad2-x').onclick=adFecha;document.addEventListener('keydown',adEsc);
   const body=p.querySelector('.ad2-sb');
